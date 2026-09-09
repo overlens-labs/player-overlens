@@ -271,23 +271,33 @@ export function RoomStage({
     return bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}
   }, [bearerToken])
 
-  // Heartbeat a cada 30s — mantém presença viva
+  // Heartbeat a cada 30s — mantém presença viva. Envia roomId para que o servidor
+  // consiga recriar a presença se ela tiver sido fechada por engano (cron, corrida,
+  // cliente antigo): quem bate o coração está na chamada, ponto.
   useEffect(() => {
     heartbeatRef.current = setInterval(async () => {
       await fetch(`/api/sessions/${sessionId}/heartbeat`, {
         method: 'POST',
-        headers: { 'X-Player-Client': '1', ...authHeaders() },
-      })
+        headers: { 'X-Player-Client': '1', 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ roomId: room.id }),
+      }).catch(() => {})
     }, 30_000)
 
     return () => {
       if (heartbeatRef.current) clearInterval(heartbeatRef.current)
     }
-  }, [sessionId, authHeaders])
+  }, [sessionId, room.id, authHeaders])
 
-  // Saída na unload — sendBeacon não aceita headers, usa ?at= no query
-  // pagehide é MAIS confiável que beforeunload (Safari/iOS + iframes)
-  // visibilitychange cobre o caso "aba fica oculta" que em mobile = destruição
+  // Saída na unload — sendBeacon não aceita headers, usa ?at= no query.
+  // pagehide é MAIS confiável que beforeunload (Safari/iOS + iframes).
+  //
+  // NÃO escutar visibilitychange. Aba oculta não é saída: trocar de aba, abrir o
+  // WhatsApp ou cobrir a janela do Chrome (Windows trata janela coberta como oculta)
+  // fechava a presença de quem continuava na chamada. Cada um passava a ver 0/N em
+  // todas as salas, e quando o último ficava "oculto" a sessão espontânea caía em
+  // grace e era encerrada 5 min depois com gente dentro. A aba realmente destruída
+  // em mobile é coberta pelo heartbeat de 30s + cron que fecha presenças sem
+  // heartbeat há 2 min.
   useEffect(() => {
     const sendLeaveBeacon = () => {
       const url = bearerToken
@@ -295,20 +305,21 @@ export function RoomStage({
         : `/api/sessions/${sessionId}/leave`
       navigator.sendBeacon(url, JSON.stringify({ roomId: room.id }))
     }
-    const handleVisibility = () => {
-      if (document.visibilityState === 'hidden') sendLeaveBeacon()
-    }
     window.addEventListener('pagehide', sendLeaveBeacon)
     window.addEventListener('beforeunload', sendLeaveBeacon)
-    document.addEventListener('visibilitychange', handleVisibility)
     return () => {
       window.removeEventListener('pagehide', sendLeaveBeacon)
       window.removeEventListener('beforeunload', sendLeaveBeacon)
-      document.removeEventListener('visibilitychange', handleVisibility)
     }
   }, [sessionId, room.id, bearerToken])
 
   const handleLeave = useCallback(async () => {
+    // Para o heartbeat antes de sair: um batimento em voo depois do /leave
+    // recriaria a presença que acabamos de fechar.
+    if (heartbeatRef.current) {
+      clearInterval(heartbeatRef.current)
+      heartbeatRef.current = null
+    }
     await fetch(`/api/sessions/${sessionId}/leave`, {
       method: 'POST',
       headers: { 'X-Player-Client': '1', 'Content-Type': 'application/json', ...authHeaders() },

@@ -29,7 +29,10 @@ export async function POST(
     .eq('email', user.email!)
     .single()
 
-  if (!member || member.status !== 'ativo') {
+  // Mesmo whitelist do gate da area-secreta (src/lib/access-status.ts):
+  // inadimplente e carência entram no portal, então entram nas salas também.
+  const ACTIVE_STATUSES = ['ativo', 'inadimplente', 'carencia']
+  if (!member || !ACTIVE_STATUSES.includes(member.status)) {
     return NextResponse.json({ error: 'Acesso negado' }, { status: 403 })
   }
 

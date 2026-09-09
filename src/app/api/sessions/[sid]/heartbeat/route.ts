@@ -14,6 +14,16 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser(bearerJwt ?? undefined)
   if (!user) return NextResponse.json({ ok: false }, { status: 401 })
 
-  await heartbeat({ userId: user.id, sessionId })
-  return NextResponse.json({ ok: true })
+  // roomId é opcional: clientes novos mandam; clientes antigos (sem body) caem
+  // no fallback do RPC, que reabre a última presença fechada nesta sessão.
+  let roomId: string | undefined
+  try {
+    const body = await req.json()
+    if (body && typeof body.roomId === 'string') roomId = body.roomId
+  } catch {
+    // sem body — cliente antigo
+  }
+
+  const result = await heartbeat({ userId: user.id, sessionId, roomId })
+  return NextResponse.json(result)
 }

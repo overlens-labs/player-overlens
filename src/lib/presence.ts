@@ -52,20 +52,37 @@ export async function leaveRoom(params: {
     })
 }
 
+export type HeartbeatResult =
+  | { ok: true; healed: boolean; room_id?: string }
+  | { ok: false; reason: 'session_not_live' | 'no_room' | 'room_not_found' | 'full' }
+
 /**
  * Atualiza last_heartbeat para presença ativa do usuário.
  * Chamado a cada 30s para evitar cleanup de presença zumbi.
+ *
+ * Auto-cura: se não há presença aberta mas o cliente está batendo o coração,
+ * a pessoa está na chamada. O RPC recria a presença na sala informada (ou na
+ * última sala em que a pessoa esteve nesta sessão) enquanto a sessão viver.
  */
 export async function heartbeat(params: {
   userId: string
   sessionId: string
-}): Promise<void> {
+  roomId?: string
+}): Promise<HeartbeatResult> {
   const supabase = createServiceClient()
 
-  await supabase
+  const { data, error } = await supabase
     .schema('mentorados')
     .rpc('player_heartbeat', {
       p_user: params.userId,
       p_session: params.sessionId,
+      p_room: params.roomId ?? null,
     })
+
+  if (error) {
+    console.error('[presence] player_heartbeat error:', error)
+    return { ok: false, reason: 'session_not_live' }
+  }
+
+  return (data ?? { ok: true, healed: false }) as HeartbeatResult
 }
