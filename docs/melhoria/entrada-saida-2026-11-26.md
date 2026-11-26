@@ -27,6 +27,8 @@ Host → Player:
 Hoje a Antessala sai com `onLoad` do iframe, com `player:ready` ou depois de 6 s. Para a entrada pelo mapa, `player:ready` só chega **depois** do clique em Entrar; quem está no preview fica coberto até o `onLoad`/teto.
 Tratar `player:preview` como sinal de saída da Antessala (o mesmo tratamento de `player:ready` para `setAbrindo(false)`, **sem** fechar o modal de transição) deixa a saída da Antessala presa ao momento em que existe algo para ver. É uma linha no listener de `player-embed.tsx`; fica a cargo da area-secreta.
 
+**Adotado (26/11):** a area-secreta-4d aplicou isso em `feat/salas-vila-v3` (`player:preview` → `setAbrindo(false)`, sem fechar o modal de transição). O `onLoad` e o teto de 6 s seguem como reserva. As duas frentes vão juntas para aprovação do Matheus: Player `melhoria/entrada-saida-sala` + area-secreta `feat/salas-vila-v3`.
+
 ## O que mudou no Player
 
 1. **`player:preview`** (`room-page-client.tsx`): aviso ao host quando o preview renderiza. Aditivo.
