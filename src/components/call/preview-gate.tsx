@@ -18,6 +18,11 @@ interface PreviewGateProps {
 export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEntering }: PreviewGateProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  // getUserMedia é assíncrono: se a pessoa clica Entrar (ou o gate desmonta) antes
+  // da câmera responder, a stream chegava depois do cleanup e ficava viva, com a luz
+  // da câmera acesa em paralelo à do LiveKit. Os refs abaixo descartam essa stream tardia.
+  const mountedRef = useRef(true)
+  const enteredRef = useRef(false)
 
   // Hidrata a partir das prefs salvas — mantém config da última sala
   const [camOn, setCamOn] = useState(() => getDevicePrefs().camOn)
@@ -89,6 +94,12 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia(constraints)
+      if (!mountedRef.current || enteredRef.current) {
+        stream.getTracks().forEach(t => t.stop())
+        return
+      }
+      // Troca rápida de dispositivo: não deixa a stream anterior órfã
+      streamRef.current?.getTracks().forEach(t => t.stop())
       streamRef.current = stream
       if (videoRef.current) {
         videoRef.current.srcObject = stream
@@ -112,7 +123,9 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
 
   // Cleanup ao desmontar
   useEffect(() => {
+    mountedRef.current = true
     return () => {
+      mountedRef.current = false
       streamRef.current?.getTracks().forEach(t => t.stop())
       streamRef.current = null
     }
@@ -129,7 +142,10 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
   }
 
   function handleEnter() {
+    if (enteredRef.current) return
+    enteredRef.current = true
     streamRef.current?.getTracks().forEach(t => t.stop())
+    streamRef.current = null
     // Persiste estado final antes de entrar (por segurança, além dos toggles)
     setDevicePref('camOn', String(camOn))
     setDevicePref('micOn', String(micOn))

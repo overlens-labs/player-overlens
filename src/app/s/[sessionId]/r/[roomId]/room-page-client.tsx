@@ -122,7 +122,16 @@ function RoomPageInner({ sessionId, roomId }: Props) {
     if (!authReady) return
     fetch(`/api/sessions/${sessionId}/counts`, { headers: authHeaders() })
       .then(r => r.json())
-      .then(data => setSessionData(data))
+      .then(data => {
+        // Só aceita a forma esperada: resposta de erro ({ error }) deixava
+        // allRooms undefined e quebrava o rail/sala lá na frente.
+        if (data && Array.isArray(data.allRooms)) {
+          setSessionData({
+            allRooms: data.allRooms,
+            initialCounts: Array.isArray(data.initialCounts) ? data.initialCounts : [],
+          })
+        }
+      })
       .catch(() => {})
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId, authReady])
@@ -187,6 +196,17 @@ function RoomPageInner({ sessionId, roomId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authReady])
 
+  // Avisa o parent (area-secreta) que a pré-visualização (câmera/microfone) está na tela.
+  // Aditivo ao contrato: quem não conhece 'player:preview' ignora. Serve para a
+  // Antessala do host sair quando o mentorado já tem algo para ver e decidir,
+  // em vez de esperar 'player:ready' (que só chega depois do clique em Entrar).
+  // Não dispara no skipPreview (troca de sala), que vai direto para 'entering'.
+  useEffect(() => {
+    if (phase !== 'preview' || skipPreview) return
+    if (typeof window === 'undefined' || window.self === window.top) return
+    window.parent.postMessage({ type: 'player:preview', roomId }, '*')
+  }, [phase, skipPreview, roomId])
+
   // Avisa o parent (area-secreta) que a sala está pronta para exibição.
   // O parent mantém o modal de transição visível até receber este sinal.
   useEffect(() => {
@@ -225,8 +245,11 @@ function RoomPageInner({ sessionId, roomId }: Props) {
     )
   }
 
-  if (phase === 'incall' && tokenData && sessionData) {
-    const currentRoom = sessionData.allRooms?.find(r => r.id === roomId) ?? {
+  // Não espera /counts para entrar: se ele atrasar ou falhar, a chamada abre com a
+  // sala atual (dados do token) e o rail completa quando /counts chegar. Antes, a
+  // tela ficava no spinner para sempre enquanto o parent já tinha recebido player:ready.
+  if (phase === 'incall' && tokenData) {
+    const currentRoom = sessionData?.allRooms.find(r => r.id === roomId) ?? {
       id: roomId,
       name: '…',
       anchor_prompt: tokenData.anchorPrompt,
@@ -237,8 +260,8 @@ function RoomPageInner({ sessionId, roomId }: Props) {
       <RoomStage
         sessionId={sessionId}
         room={currentRoom}
-        allRooms={sessionData.allRooms}
-        initialCounts={sessionData.initialCounts}
+        allRooms={sessionData?.allRooms ?? [currentRoom]}
+        initialCounts={sessionData?.initialCounts ?? []}
         serverUrl={tokenData.wsUrl}
         token={tokenData.token}
         initialCamOn={enterCam}

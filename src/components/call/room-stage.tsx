@@ -320,11 +320,16 @@ export function RoomStage({
       clearInterval(heartbeatRef.current)
       heartbeatRef.current = null
     }
-    await fetch(`/api/sessions/${sessionId}/leave`, {
+    // Saída não espera a rede: keepalive garante que o /leave termina mesmo com o
+    // iframe desmontando quando o parent navega. Antes, um /leave lento segurava a
+    // pessoa na sala, e um /leave com falha de rede (fetch rejeitado) a deixava presa
+    // sem nunca avisar o parent. Se o /leave falhar, o cron de heartbeat fecha a presença.
+    fetch(`/api/sessions/${sessionId}/leave`, {
       method: 'POST',
+      keepalive: true,
       headers: { 'X-Player-Client': '1', 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ roomId: room.id }),
-    })
+    }).catch(() => {})
 
     // Se estiver embedado (iframe da area-secreta), avisa o parent para navegar
     // até o mapa. Navegar internamente para /s/[sessionId] não funciona porque
