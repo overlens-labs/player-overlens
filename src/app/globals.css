@@ -155,3 +155,38 @@ html[data-mirror-local="1"] .lk-participant-media-video[data-lk-local-participan
     animation: none;
   }
 }
+
+/* ─── modo roda (faixa compacta embutida no Mundo) ─── */
+html[data-roda], html[data-roda] body { background: transparent; }
+.roda-raiz { padding: 0; }
+.roda-faixa { display: flex; align-items: center; gap: 12px; height: 72px; padding: 8px 10px; background: var(--surface-1); border: 1px solid var(--surface-3); border-radius: 14px; color: var(--text-primary); font-size: 12px; }
+.roda-tiles { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 0 1 auto; min-width: 0; }
+.roda-tile { position: relative; width: 96px; height: 54px; border-radius: 8px; overflow: hidden; background: var(--surface-2); flex: none; outline: 2px solid transparent; transition: outline-color .15s; }
+.roda-tile.falando { outline-color: var(--brand-green); }
+.roda-tile img, .roda-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.roda-tile .ini { display: flex; align-items: center; justify-content: center; height: 100%; font-family: var(--font-display); font-size: 20px; color: var(--text-muted); }
+.roda-tile .nome { position: absolute; left: 4px; bottom: 3px; max-width: calc(100% - 8px); padding: 0 5px; border-radius: 999px; background: rgba(0,0,0,.6); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roda-mais { display: flex; align-items: center; justify-content: center; width: 40px; height: 54px; border-radius: 8px; background: var(--surface-2); color: var(--text-muted); flex: none; }
+.roda-meio { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.roda-linha { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
+.roda-aviso { color: var(--brand-amber); }
+.roda-aviso.erro { color: var(--brand-red-light); }
+.roda-botoes { display: flex; align-items: center; gap: 6px; flex: none; }
+.roda-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--surface-3); background: var(--surface-2); color: var(--text-primary); cursor: pointer; font-size: 12px; }
+.roda-btn:hover:not(:disabled) { border-color: var(--text-subtle); }
+.roda-btn:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
+.roda-btn[aria-pressed="true"] { background: var(--text-primary); color: var(--background); }
+.roda-btn:disabled { opacity: .45; cursor: not-allowed; }
+.roda-btn.destaque { background: var(--brand-amber); color: #000; border-color: var(--brand-amber); }
+.roda-btn.sair { color: var(--text-muted); }
+.roda-faixa .girar { animation: roda-giro 1s linear infinite; }
+@keyframes roda-giro { to { transform: rotate(360deg); } }
+@media (max-width: 560px) {
+  .roda-faixa { gap: 8px; padding: 6px 8px; height: 64px; }
+  .roda-tile { width: 72px; height: 40px; }
+  .roda-mais { height: 40px; width: 32px; }
+  .roda-btn { min-width: 44px; height: 44px; padding: 0 8px; }
+  .roda-linha { font-size: 11px; }
+}
+@media (max-width: 420px) { .roda-meio { display: none; } }
+@media (prefers-reduced-motion: reduce) { .roda-tile, .roda-faixa .girar { transition: none; animation: none; } }
