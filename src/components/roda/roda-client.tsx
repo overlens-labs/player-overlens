@@ -8,8 +8,9 @@ import {
 } from '@livekit/components-react'
 import { AudioPresets, ConnectionState, RoomEvent, Track, VideoPresets } from 'livekit-client'
 import type { RoomOptions } from 'livekit-client'
+import { Minimize2, MonitorPlay } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
+import { ehCorredor, escopoDaCena, fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
 import { RodaFaixa, type PessoaFaixa } from './roda-faixa'
 
 const LiveKitRoom = dynamic(() => import('@livekit/components-react').then(m => m.LiveKitRoom), { ssr: false })
@@ -30,19 +31,33 @@ const OPCOES: RoomOptions = {
 interface Rep { conectada: boolean; ouvindo: boolean; mic: boolean; cam: boolean }
 
 /** Dentro da sala LiveKit: junta quem está conectado com a lista do Mundo e fala com o Mundo (falando, cadeado, estado). */
-function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoAlternarTranca, aoSair, aviso, pendTranca }: {
-  info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
+function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoTela, aoAlternarTranca, aoSair, aoPalco, aviso, pendTranca, telaPermitida }: {
+  titulo?: string; telaPermitida: boolean; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
   aoRep: (r: Rep) => void; aoFalando: (uids: string[]) => void; aoTranca: (v: boolean) => void
-  aoMic: () => void; aoCam: () => void; aoAlternarTranca: () => void; aoSair: () => void
+  aoMic: () => void; aoCam: () => void; aoTela: () => void; aoAlternarTranca: () => void; aoSair: () => void
+  aoPalco: (t: { ativa: boolean; por: string | null; expandida: boolean }) => void
   pendTranca: React.MutableRefObject<boolean>
 }) {
   const room = useRoomContext()
   const estadoCx = useConnectionState()
   const { canPlayAudio, startAudio } = useAudioPlayback()
-  const { isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant()
+  const { isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant()
   const participantes = useParticipants()
   const cameras = useTracks([{ source: Track.Source.Camera, withPlaceholder: false }], { onlySubscribed: false })
+  const telas = useTracks([{ source: Track.Source.ScreenShare, withPlaceholder: false }], { onlySubscribed: false })
   const conectada = estadoCx === ConnectionState.Connected
+  const [recolhido, setRecolhido] = useState(false)
+  const tela = telas.find(t => isTrackReference(t)) ?? null
+  const telaPor = tela?.participant.identity ?? null
+  const telaEu = !!tela && tela.participant.isLocal
+  const telaAtiva = conectada && !!tela
+  const palco = telaAtiva && !recolhido
+  // nova tela abre expandida; recolher vale só para a tela corrente
+  useEffect(() => { setRecolhido(false) }, [telaPor])
+  useEffect(() => { aoPalco({ ativa: telaAtiva, por: telaAtiva ? telaPor : null, expandida: palco }) }, [telaAtiva, telaPor, palco, aoPalco])
+  useEffect(() => () => aoPalco({ ativa: false, por: null, expandida: false }), [aoPalco])
+  // O token só libera tela nas salas da Sede; fora delas o botão nem aparece.
+  const podeTela = telaPermitida && typeof navigator !== 'undefined' && typeof (navigator.mediaDevices as { getDisplayMedia?: unknown } | undefined)?.getDisplayMedia === 'function'
   const fotos = useMemo(() => new Map(info.map(i => [i.uid, i])), [info])
 
   useEffect(() => { aoRep({ conectada, ouvindo: conectada && canPlayAudio, mic: isMicrophoneEnabled, cam: isCameraEnabled }) }, [conectada, canPlayAudio, isMicrophoneEnabled, isCameraEnabled, aoRep])
@@ -74,11 +89,24 @@ function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMi
   }, [participantes, cameras, fotos, info, meuId])
 
   return (
-    <>
+    <div className={`roda-conj${palco ? ' com-palco' : ''}`}>
+      {palco && tela && isTrackReference(tela) && (
+        <section className="roda-palco" aria-label={`Tela compartilhada por ${telaEu ? 'você' : (fotos.get(tela.participant.identity)?.nome ?? tela.participant.name ?? 'alguém')}`}>
+          {telaEu
+            ? <p className="roda-palco-eu">Você está compartilhando a tela. Quem está na roda vê o que você mostra.</p>
+            : <VideoTrack trackRef={tela} />}
+          <button type="button" className="roda-btn roda-palco-recolher" onClick={() => setRecolhido(true)} aria-label="Recolher a tela compartilhada" title="Recolher a tela compartilhada">
+            <Minimize2 size={18} aria-hidden /> Recolher
+          </button>
+        </section>
+      )}
+      {telaAtiva && recolhido && !telaEu && (
+        <button type="button" className="roda-btn roda-ver-tela" onClick={() => setRecolhido(false)}><MonitorPlay size={16} aria-hidden /> Ver a tela compartilhada</button>
+      )}
       <RodaFaixa conexao={conectada ? 'conectada' : 'conectando'} pessoas={pessoas} mic={isMicrophoneEnabled} cam={isCameraEnabled} trancada={trancada} ouvindo={canPlayAudio}
-        ocupado={!conectada} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
+        ocupado={!conectada} titulo={titulo} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} tela={isScreenShareEnabled} telaDeOutro={!!tela && !telaEu} onTela={podeTela ? aoTela : undefined} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
       <RoomAudioRenderer />
-    </>
+    </div>
   )
 }
 
@@ -102,6 +130,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const bearerRef = useRef<string | null>(null)
   bearerRef.current = bearer
 
+  const titulo = ehCorredor(espaco) ? 'Conversa de corredor' : undefined
   const base = `/api/roda/${encodeURIComponent(cena)}/${encodeURIComponent(espaco)}`
   const cab = useCallback((): HeadersInit => ({ 'X-Player-Client': '1', 'Content-Type': 'application/json', ...(bearerRef.current ? { Authorization: `Bearer ${bearerRef.current}` } : {}) }), [])
 
@@ -151,6 +180,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const conexaoReal: ConexaoRoda = cx && conexao === 'conectada' && !rep.conectada ? 'conectando' : conexao
   useEffect(() => { enviar({ type: 'roda:estado', conexao: conexaoReal, ouvindo: rep.ouvindo, mic: rep.mic, cam: rep.cam }) }, [conexaoReal, rep, enviar])
   const aoFalando = useCallback((uids: string[]) => enviar({ type: 'roda:falando', uids }), [enviar])
+  const aoPalco = useCallback((t: { ativa: boolean; por: string | null; expandida: boolean }) => enviar({ type: 'roda:tela', ...t }), [enviar])
   const aoTranca = useCallback((v: boolean) => { setTrancada(v); enviar({ type: 'roda:tranca', valor: v }) }, [enviar])
 
   const chamar = useCallback(async (acao: 'trancar' | 'destrancar' | 'admitir', uid?: string) => {
@@ -197,7 +227,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
       setAviso(tipo === 'mic' ? 'Permita o microfone no navegador para falar.' : 'Permita a câmera no navegador para aparecer.'); return false
     }
   }
-  const ligarOuDesligar = useRef<{ mic: () => void; cam: () => void }>({ mic: () => {}, cam: () => {} })
+  const ligarOuDesligar = useRef<{ mic: () => void; cam: () => void; tela: () => void }>({ mic: () => {}, cam: () => {}, tela: () => {} })
   const abrirCom = async (tipo: 'mic' | 'cam') => { if (await permissao(tipo)) { setPrefer(p => ({ ...p, [tipo]: true })); setQuer(true) } }
 
   const sair = () => { enviar({ type: 'roda:sair' }); fechar('idle') }
@@ -205,7 +235,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   if (!embutido) return <p className="p-4 text-sm text-[var(--text-muted)]">Esta faixa funciona dentro do Mundo.</p>
 
   const idleView = (
-    <RodaFaixa conexao={conexao} mic={false} cam={false} trancada={trancada} ouvindo={false} ocupado={conexao === 'conectando'} avisoPermissao={aviso}
+    <RodaFaixa conexao={conexao} mic={false} cam={false} trancada={trancada} ouvindo={false} ocupado={conexao === 'conectando'} titulo={titulo} avisoPermissao={aviso}
       pessoas={info.map(i => ({ uid: i.uid, nome: i.nome, foto: i.foto, eu: i.uid === meuId, falando: false, mic: false, video: null }))}
       onMic={() => { void abrirCom('mic') }} onCam={() => { void abrirCom('cam') }} onTranca={alternarTranca} onOuvir={() => {}} onSair={sair} />
   )
@@ -216,8 +246,8 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
         <LiveKitRoom serverUrl={cx.wsUrl} token={cx.token} connect audio={prefer.mic} video={prefer.cam} options={OPCOES}
           onDisconnected={() => { if (!encerrando.current) fechar('idle') }}
           onMediaDeviceFailure={() => setAviso('Não foi possível usar o microfone ou a câmera.')}>
-          <RodaConectada info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
-            aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
+          <RodaConectada telaPermitida={escopoDaCena(cena) !== 'nenhum'} titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
+            aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoTela={() => { ligarOuDesligar.current.tela() }} aoPalco={aoPalco} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
           <Alternadores refs={ligarOuDesligar} />
         </LiveKitRoom>
       ) : idleView}
@@ -226,12 +256,17 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
 }
 
 /** Entrega ao pai os handlers de mic e câmera da sala conectada (chamados dentro do clique, como o Safari exige). */
-function Alternadores({ refs }: { refs: React.MutableRefObject<{ mic: () => void; cam: () => void }> }) {
-  const { localParticipant, isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant()
+function Alternadores({ refs }: { refs: React.MutableRefObject<{ mic: () => void; cam: () => void; tela: () => void }> }) {
+  const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant()
   useEffect(() => {
     refs.current = {
       mic: () => { localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled).catch(e => console.error('[roda] microfone', e)) },
       cam: () => { localParticipant.setCameraEnabled(!isCameraEnabled).catch(e => console.error('[roda] câmera', e)) },
+      // getDisplayMedia sai dentro do clique (Safari exige gesto); cancelar o seletor não é erro
+      tela: () => {
+        localParticipant.setScreenShareEnabled(!isScreenShareEnabled, isScreenShareEnabled ? undefined : { audio: true, contentHint: 'detail' })
+          .catch(e => { if ((e as { name?: string })?.name !== 'NotAllowedError') console.error('[roda] tela', e) })
+      },
     }
   })
   return null

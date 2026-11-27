@@ -1,6 +1,6 @@
 'use client'
 
-import { Ear, Lock, LockOpen, LogOut, Mic, MicOff, Video, VideoOff, Volume2, Loader2 } from 'lucide-react'
+import { Ear, Lock, LockOpen, LogOut, Mic, MicOff, MonitorUp, MonitorX, Video, VideoOff, Volume2, Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ConexaoRoda } from '@/lib/roda-mensagens'
 
@@ -23,12 +23,19 @@ export interface FaixaProps {
   trancada: boolean
   ouvindo: boolean
   ocupado: boolean
+  /** conversa de corredor: título acima da linha de estado */
+  titulo?: string
   avisoPermissao: string | null
   onMic: () => void
   onCam: () => void
   onTranca: () => void
   onOuvir: () => void
   onSair: () => void
+  /** compartilhar tela: ausente = o navegador não suporta */
+  tela?: boolean
+  /** outra pessoa já compartilha: só uma tela por vez */
+  telaDeOutro?: boolean
+  onTela?: () => void
 }
 
 const MAX_TILES = 4 // teto de vídeos/fotos na faixa; o resto vira "+N"
@@ -52,9 +59,9 @@ export function RodaFaixa(p: FaixaProps) {
   const sozinho = p.pessoas.length <= 1
   let linha = 'Pessoas próximas podem ouvir'
   if (p.conexao === 'indisponivel') linha = 'Áudio indisponível no momento'
-  else if (p.conexao === 'cheia') linha = 'Roda cheia'
+  else if (p.conexao === 'cheia') linha = p.titulo ? 'Conversa cheia' : 'Roda cheia'
   else if (p.trancada) linha = 'Conversa trancada'
-  else if (sozinho) linha = 'Você está sozinho na roda. Pessoas próximas podem ouvir'
+  else if (sozinho) linha = `Você está sozinho ${p.titulo ? 'na conversa' : 'na roda'}. Pessoas próximas podem ouvir`
   const bloqueado = p.conexao === 'indisponivel' || p.conexao === 'cheia'
   return (
     <div className="roda-faixa" role="group" aria-label="Roda de conversa">
@@ -63,6 +70,7 @@ export function RodaFaixa(p: FaixaProps) {
         {resto > 0 && <li className="roda-mais" aria-label={`mais ${resto} pessoas`}>+{resto}</li>}
       </ul>
       <div className="roda-meio">
+        {p.titulo && <strong className="roda-titulo">{p.titulo}</strong>}
         <span className="roda-linha" role="status" aria-live="polite">
           {p.trancada ? <Lock size={13} aria-hidden /> : <Ear size={13} aria-hidden />}
           {p.conexao === 'conectando' ? 'Conectando' : linha}
@@ -81,6 +89,13 @@ export function RodaFaixa(p: FaixaProps) {
         <button type="button" className="roda-btn" aria-pressed={p.cam} aria-label={p.cam ? 'Desligar câmera' : 'Ligar câmera'} title={p.cam ? 'Desligar câmera' : 'Ligar câmera'} disabled={bloqueado || p.conexao === 'conectando'} onClick={p.onCam}>
           {p.cam ? <Video size={18} aria-hidden /> : <VideoOff size={18} aria-hidden />}
         </button>
+        {p.onTela && (
+          <button type="button" className="roda-btn" aria-pressed={!!p.tela} aria-label={p.tela ? 'Parar de compartilhar a tela' : p.telaDeOutro ? 'Outra pessoa está compartilhando a tela' : 'Compartilhar tela'}
+            title={p.tela ? 'Parar de compartilhar a tela' : p.telaDeOutro ? 'Outra pessoa está compartilhando a tela' : 'Compartilhar tela'}
+            disabled={bloqueado || p.conexao !== 'conectada' || (!p.tela && !!p.telaDeOutro)} onClick={p.onTela}>
+            {p.tela ? <MonitorX size={18} aria-hidden /> : <MonitorUp size={18} aria-hidden />}
+          </button>
+        )}
         <button type="button" className="roda-btn" aria-pressed={p.trancada} aria-label={p.trancada ? 'Destrancar a conversa' : 'Trancar a conversa'} title={p.trancada ? 'Destrancar a conversa' : 'Tornar conversa privada'} disabled={bloqueado || p.ocupado} onClick={p.onTranca}>
           {p.trancada ? <Lock size={18} aria-hidden /> : <LockOpen size={18} aria-hidden />}
         </button>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getRoomServiceClient } from '@/lib/livekit/server'
 import { mintRodaToken } from '@/lib/livekit/tokens'
 import { abrirPedidoRoda, dentroDoLimite, lerMetaRoda, negar, SALA_VAZIA_S } from '@/lib/roda'
+import { escopoDaCena } from '@/lib/roda-mensagens'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -29,7 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cen
       if (meta.trancada && !((meta.admitidos[p.uid] ?? 0) > Date.now())) return negar(403, 'Conversa trancada', 'locked')
     }
     if (!sala) await salas.createRoom({ name: p.sala, emptyTimeout: SALA_VAZIA_S, departureTimeout: SALA_VAZIA_S, maxParticipants: p.capacidade, metadata: JSON.stringify(meta) })
-    const token = await mintRodaToken({ identity: p.uid, name: p.nome, roomName: p.sala })
+    const token = await mintRodaToken({ identity: p.uid, name: p.nome, roomName: p.sala, tela: escopoDaCena(p.cena) !== 'nenhum' })
     return NextResponse.json({ token, wsUrl: process.env.LIVEKIT_URL!, roomName: p.sala, expiresIn: 300 }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (e) {
     console.error('[roda/token]', e instanceof Error ? e.message : e)

@@ -183,11 +183,12 @@ html[data-roda], html[data-roda] body { background: transparent; }
 .roda-tile .nome { position: absolute; left: 4px; bottom: 3px; max-width: calc(100% - 8px); padding: 0 5px; border-radius: 999px; background: rgba(0,0,0,.6); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roda-mais { display: flex; align-items: center; justify-content: center; width: 40px; height: 54px; border-radius: 8px; background: var(--surface-2); color: var(--text-muted); flex: none; }
 .roda-meio { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.roda-titulo { font-size: 12px; font-weight: 600; line-height: 1.2; color: var(--text-primary); }
 .roda-linha { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); }
 .roda-aviso { color: var(--brand-amber); }
 .roda-aviso.erro { color: var(--brand-red-light); }
 .roda-botoes { display: flex; align-items: center; gap: 6px; flex: none; }
-.roda-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 40px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--surface-3); background: var(--surface-2); color: var(--text-primary); cursor: pointer; font-size: 12px; }
+.roda-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--surface-3); background: var(--surface-2); color: var(--text-primary); cursor: pointer; font-size: 12px; }
 .roda-btn:hover:not(:disabled) { border-color: var(--text-subtle); }
 .roda-btn:focus-visible { outline: 2px solid var(--brand-amber); outline-offset: 2px; }
 .roda-btn[aria-pressed="true"] { background: var(--text-primary); color: var(--background); }
@@ -195,6 +196,14 @@ html[data-roda], html[data-roda] body { background: transparent; }
 .roda-btn.destaque { background: var(--brand-amber); color: #000; border-color: var(--brand-amber); }
 .roda-btn.sair { color: var(--text-muted); }
 .roda-faixa .girar { animation: roda-giro 1s linear infinite; }
+.roda-conj { display: flex; flex-direction: column; gap: 8px; }
+.roda-conj.com-palco { height: 100vh; height: 100dvh; }
+.roda-palco { position: relative; flex: 1 1 auto; min-height: 0; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--surface-3); }
+.roda-palco video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.roda-palco-eu { display: flex; align-items: center; justify-content: center; height: 100%; margin: 0; padding: 16px; text-align: center; color: var(--text-muted); font-size: 13px; }
+.roda-palco-recolher { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,.7); min-height: 44px; }
+.roda-ver-tela { align-self: flex-start; min-height: 44px; }
+.roda-conj.com-palco .roda-faixa { flex: none; }
 @keyframes roda-giro { to { transform: rotate(360deg); } }
 @media (max-width: 560px) {
   .roda-faixa { gap: 8px; padding: 6px 8px; height: 64px; }

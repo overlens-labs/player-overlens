@@ -13,6 +13,9 @@
 //   roda:tranca { valor }              estado do cadeado da sala (metadata), a cada mudança
 //   roda:admitido { uid, ok }          resposta a roda:admitir
 //   roda:sair                          a pessoa apertou Sair da roda
+//   roda:tela { ativa, por, expandida } alguém compartilha a tela na roda (aditivo). `por` = uid de quem compartilha (ou null);
+//                                      `expandida` = a faixa virou palco (ocupa a área útil do iframe, que o Mundo pode ampliar);
+//                                      volta a { ativa:false, por:null, expandida:false } quando a tela some ou a roda fecha
 
 export type ConexaoRoda = 'idle' | 'conectando' | 'conectada' | 'indisponivel' | 'trancada' | 'cheia'
 export interface PessoaInfo { uid: string; nome: string; foto: string | null }
@@ -25,3 +28,30 @@ export function origensPermitidas(): string[] {
 }
 
 export const fotoValida = (f: unknown): f is string => typeof f === 'string' && f.length < 40_000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f)
+
+/**
+ * Conversa de corredor (Mundo v2): grupo formado por proximidade fora dos espaços marcados. O id é cunhado no cliente
+ * (12 hex aleatórios, nunca derivados de uids) e só circula no canal privado do Mundo. O servidor não vê posições: aceita
+ * `corredor-<12 hex>` de quem pode entrar no mundo (mesma checagem das rodas), só nas cenas abertas, com teto de 8.
+ * Risco aceito (opção A da spec): quem forjar ou fisgar um id de conversa ABERTA consegue entrar nela; a trancada continua
+ * valendo aqui (quem não está na sala e não foi admitido leva 403).
+ */
+export const CORREDOR_RE = /^corredor-[0-9a-f]{12}$/
+export const CAPACIDADE_CORREDOR = 8
+export const CENAS_CORREDOR = ['exterior', 'cowork', 'sede-recinto', 'sede-recepcao', 'sede-nucleo']
+
+/**
+ * Sede Overlens: cenas `sede-*` são privadas. O Player só emite token (e só mexe no cadeado) se o banco disser que a pessoa pode
+ * entrar (mentorados.sede_pode_entrar: equipe ou convite válido), chamado com o JWT dela. Cenas só da equipe (núcleo, câmara)
+ * exigem mentorados.sede_eh_equipe. Sem resposta clara do banco, nega. Os ids das cenas só da equipe espelham a area-secreta
+ * (src/lib/mundo/sede.ts) e são provisórios até os interiores fecharem.
+ */
+export const CENAS_SEDE_SO_EQUIPE = ['sede-nucleo', 'sede-camara']
+export const CENA_SEDE_RE = /^sede-[a-z0-9]{1,24}$/
+export const ESPACO_SEDE_RE = /^[a-z0-9_]{1,40}$/
+export const CAPACIDADE_SEDE = 8
+export type EscopoSede = 'nenhum' | 'sede' | 'equipe'
+export const escopoDaCena = (cena: string): EscopoSede => (CENAS_SEDE_SO_EQUIPE.includes(cena) ? 'equipe' : cena.startsWith('sede-') ? 'sede' : 'nenhum')
+export const ehCorredor = (espaco: string) => CORREDOR_RE.test(espaco)
+/** Conversa de corredor vale nas cenas abertas e nas cenas da Sede (a autorização da Sede é conferida no token). */
+export const corredorValeNaCena = (cena: string) => CENAS_CORREDOR.includes(cena) || CENA_SEDE_RE.test(cena)
