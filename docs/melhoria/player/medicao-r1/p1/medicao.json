@@ -1,0 +1,471 @@
+{
+ "run": "0735b1",
+ "quando": "2026-11-27T00:46:10.360Z",
+ "resultados": [
+  {
+   "modo": "standalone",
+   "vp": 1440,
+   "preview": "capturas/standalone-1440-preview.png",
+   "previewMsLoad": 3395,
+   "msCliqueAteTile": 821,
+   "passos": [
+    {
+     "N": 1,
+     "msAteVerTodos": 1,
+     "captura": "capturas/standalone-1440-n1.png",
+     "viewport": {
+      "vw": 1440,
+      "vh": 900
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 1440,
+      "h": 804
+     },
+     "tiles": 1,
+     "tilesComVideo": 1,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 240,
+      "h": 135,
+      "pctDaAreaDeVideo": 0.028,
+      "crop": 0
+     },
+     "menorTile": 32400,
+     "cropMedio": 0,
+     "falando": 1,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 1,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 56
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 0,
+      "resolucoes": [],
+      "kbpsTotalRecebido": 0
+     }
+    },
+    {
+     "N": 2,
+     "msAteVerTodos": 1011,
+     "captura": "capturas/standalone-1440-n2.png",
+     "viewport": {
+      "vw": 1440,
+      "vh": 900
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 1440,
+      "h": 804
+     },
+     "tiles": 2,
+     "tilesComVideo": 2,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 240,
+      "h": 135,
+      "pctDaAreaDeVideo": 0.028,
+      "crop": 0
+     },
+     "menorTile": 32400,
+     "cropMedio": 0.035,
+     "falando": 2,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 1,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 56
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 1,
+      "resolucoes": [
+       "1280x720@19"
+      ],
+      "kbpsTotalRecebido": 713
+     }
+    },
+    {
+     "N": 4,
+     "msAteVerTodos": 1058,
+     "captura": "capturas/standalone-1440-n4.png",
+     "viewport": {
+      "vw": 1440,
+      "vh": 900
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 1440,
+      "h": 804
+     },
+     "tiles": 4,
+     "tilesComVideo": 4,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 700,
+      "h": 364,
+      "pctDaAreaDeVideo": 0.22,
+      "crop": 0.076
+     },
+     "menorTile": 254800,
+     "cropMedio": 0.076,
+     "falando": 4,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 1,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 56
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 3,
+      "resolucoes": [
+       "640x360@20",
+       "640x360@20",
+       "320x180@20"
+      ],
+      "kbpsTotalRecebido": 814
+     }
+    },
+    {
+     "N": 8,
+     "msAteVerTodos": 1657,
+     "captura": "capturas/standalone-1440-n8.png",
+     "viewport": {
+      "vw": 1440,
+      "vh": 900
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 1440,
+      "h": 804
+     },
+     "tiles": 8,
+     "tilesComVideo": 8,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 464,
+      "h": 240,
+      "pctDaAreaDeVideo": 0.096,
+      "crop": 0.08
+     },
+     "menorTile": 111360,
+     "cropMedio": 0.08,
+     "falando": 7,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 1,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 56
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 7,
+      "resolucoes": [
+       "640x360@19",
+       "640x360@19",
+       "640x360@20",
+       "640x360@20",
+       "640x360@19",
+       "640x360@20",
+       "320x180@20"
+      ],
+      "kbpsTotalRecebido": 1887
+     }
+    }
+   ],
+   "tokenCalls": 1,
+   "chat": {
+    "painelVisivel": true,
+    "largura": 256
+   },
+   "hashLimpoNoIframe": true,
+   "urlsComToken": [],
+   "erros": [],
+   "heartbeats": 1
+  },
+  {
+   "modo": "standalone",
+   "vp": 390,
+   "preview": "capturas/standalone-390-preview.png",
+   "previewMsLoad": 3188,
+   "msCliqueAteTile": 832,
+   "passos": [
+    {
+     "N": 1,
+     "msAteVerTodos": 2,
+     "captura": "capturas/standalone-390-n1.png",
+     "viewport": {
+      "vw": 390,
+      "vh": 844
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 390,
+      "h": 736
+     },
+     "tiles": 1,
+     "tilesComVideo": 1,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 112,
+      "h": 84,
+      "pctDaAreaDeVideo": 0.033,
+      "crop": 0.25
+     },
+     "menorTile": 9408,
+     "cropMedio": 0.25,
+     "falando": 1,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 3,
+      "semNomeAcessivel": 1,
+      "soComTitle": 1,
+      "transbordaHorizontal": false,
+      "altura": 68
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 0,
+      "resolucoes": [],
+      "kbpsTotalRecebido": 0
+     }
+    },
+    {
+     "N": 2,
+     "msAteVerTodos": 1015,
+     "captura": "capturas/standalone-390-n2.png",
+     "viewport": {
+      "vw": 390,
+      "vh": 844
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 390,
+      "h": 736
+     },
+     "tiles": 2,
+     "tilesComVideo": 2,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 112,
+      "h": 84,
+      "pctDaAreaDeVideo": 0.033,
+      "crop": 0.25
+     },
+     "menorTile": 9408,
+     "cropMedio": 0.126,
+     "falando": 2,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 3,
+      "semNomeAcessivel": 1,
+      "soComTitle": 1,
+      "transbordaHorizontal": false,
+      "altura": 68
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 1,
+      "resolucoes": [
+       "320x180@20"
+      ],
+      "kbpsTotalRecebido": 92
+     }
+    },
+    {
+     "N": 4,
+     "msAteVerTodos": 1006,
+     "captura": "capturas/standalone-390-n4.png",
+     "viewport": {
+      "vw": 390,
+      "vh": 844
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 390,
+      "h": 736
+     },
+     "tiles": 4,
+     "tilesComVideo": 4,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 112,
+      "h": 84,
+      "pctDaAreaDeVideo": 0.033,
+      "crop": 0.25
+     },
+     "menorTile": 9408,
+     "cropMedio": 0.064,
+     "falando": 4,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 3,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 68
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 3,
+      "resolucoes": [
+       "320x180@20",
+       "320x180@20",
+       "320x180@20"
+      ],
+      "kbpsTotalRecebido": 315
+     }
+    },
+    {
+     "N": 8,
+     "msAteVerTodos": 2158,
+     "captura": "capturas/standalone-390-n8.png",
+     "viewport": {
+      "vw": 390,
+      "vh": 844
+     },
+     "main": {
+      "x": 0,
+      "y": 40,
+      "w": 390,
+      "h": 736
+     },
+     "tiles": 8,
+     "tilesComVideo": 8,
+     "colunas": null,
+     "modoLayout": "grade",
+     "autoVisualizacao": {
+      "w": 112,
+      "h": 84,
+      "pctDaAreaDeVideo": 0.033,
+      "crop": 0.25
+     },
+     "menorTile": 9408,
+     "cropMedio": 0.033,
+     "falando": 8,
+     "controles": {
+      "total": 8,
+      "menorLado": 0,
+      "abaixoDe44": 3,
+      "semNomeAcessivel": 0,
+      "soComTitle": 0,
+      "transbordaHorizontal": false,
+      "altura": 68
+     },
+     "rolagemHorizontal": false,
+     "nomeDaSalaVisivel": false,
+     "promptVisivel": true,
+     "reconectandoVisivel": false,
+     "travessaoVisivel": false,
+     "fundoBody": "rgb(0, 0, 0)",
+     "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+     "emIframe": false,
+     "stats": {
+      "fluxosDeVideoRecebidos": 7,
+      "resolucoes": [
+       "320x180@20",
+       "320x180@20",
+       "320x180@20",
+       "320x180@0",
+       "320x180@20",
+       "320x180@0",
+       "320x180@0"
+      ],
+      "kbpsTotalRecebido": 573
+     }
+    }
+   ],
+   "tokenCalls": 1,
+   "chat": {
+    "painelVisivel": true,
+    "largura": 390
+   },
+   "hashLimpoNoIframe": true,
+   "urlsComToken": [],
+   "erros": [],
+   "heartbeats": 1
+  }
+ ],
+ "nota": "1440 e 390 em duas execucoes (HEAD do harness, porta 3012)"
+}

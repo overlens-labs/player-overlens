@@ -155,3 +155,18 @@ html[data-mirror-local="1"] .lk-participant-media-video[data-lk-local-participan
     animation: none;
   }
 }
+
+/* ─── Layout do palco (P1 da rodada 1) ─────────────────────────────────── */
+
+/* Quem fala: contorno âmbar por fora do tile (contraste alto contra o fundo preto/zinc),
+   sem depender da cor do vídeo. Substitui o anel interno do LiveKit. */
+.lk-participant-tile[data-lk-speaking="true"]:not([data-lk-source="screen_share"]) {
+  outline: 3px solid var(--brand-amber);
+  outline-offset: 0;
+}
+.lk-participant-tile[data-lk-speaking="true"]:not([data-lk-source="screen_share"])::after {
+  box-shadow: none;
+}
+[data-autovisualizacao] .lk-participant-tile[data-lk-speaking="true"] {
+  outline-offset: -3px;
+}

@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
-  GridLayout,
   ParticipantTile,
   RoomAudioRenderer,
   useTracks,
@@ -22,6 +21,7 @@ import type { RoomOptions } from 'livekit-client'
 import type { TrackReferenceOrPlaceholder } from '@livekit/components-core'
 import { Controls } from './controls'
 import { PromptAnchor } from './prompt-anchor'
+import { StageLayout, separarTracks } from './stage-layout'
 import { copy } from '@/lib/copy'
 import type { RoomCount } from '@/lib/realtime'
 import { clearDevicePrefs } from '@/lib/device-prefs'
@@ -157,6 +157,9 @@ function InCallUI({
     if (chatOpen) setChatUnread(0)
   }, [chatOpen])
 
+  // Sozinho e sem foco: a espera já traz o prompt-âncora em destaque
+  const soSozinho = !focusTrack && separarTracks(tracks).others.length === 0
+
   const isReconnecting = connectionState === ConnectionState.Reconnecting
 
   return (
@@ -185,7 +188,7 @@ function InCallUI({
       )}
 
       {/* Corpo principal — min-h-0 permite que os filhos flex shrinquem */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="relative flex flex-1 min-h-0 overflow-hidden">
         {/* Área de vídeo */}
         <main className="flex-1 min-h-0 flex flex-col relative overflow-hidden">
           {/* Layout automático: grade quando não há pin; falante quando há pin ou screen share.
@@ -200,14 +203,18 @@ function InCallUI({
                 <FocusLayout trackRef={focusTrack} />
               </FocusLayoutContainer>
             ) : (
-              <GridLayout tracks={tracks} className="h-full">
-                <ParticipantTile />
-              </GridLayout>
+              <StageLayout
+                tracks={tracks}
+                room={room}
+                allRooms={allRooms}
+                counts={initialCounts}
+                onAtravessar={onAtravessar}
+              />
             )}
           </div>
 
           {/* Prompt-âncora persistente */}
-          {room.anchor_prompt && (
+          {room.anchor_prompt && !soSozinho && (
             <div className="shrink-0 px-4 py-2 border-t border-zinc-900">
               <PromptAnchor text={room.anchor_prompt} />
             </div>
@@ -217,7 +224,7 @@ function InCallUI({
         {/* Sidebar — chat ao vivo (desktop) */}
         {chatOpen && (
           <aside
-            className="hidden lg:flex flex-col w-64 shrink-0 border-l border-zinc-800 bg-[var(--surface-1)]"
+            className="absolute inset-0 z-30 flex flex-col bg-[var(--surface-1)] lg:static lg:inset-auto lg:z-auto lg:w-64 lg:shrink-0 lg:border-l lg:border-zinc-800"
             role="complementary"
             aria-label="Chat da sala"
           >
@@ -411,7 +418,11 @@ export function RoomStage({
   // stereo aumenta latência de referência e causa eco residual em caixinhas.
   // audioPreset.speech (24 kbps) é calibrado para voz — padrão `music` (48 kbps) é
   // excessivo e sobrecarrega o cancelador.
+  // adaptiveStream e dynacast (MID-01): cada pessoa recebe o vídeo do tamanho do tile em que
+  // aparece, e tile fora da tela não recebe vídeo. Não mexem no áudio.
   const roomOptions: RoomOptions = {
+    adaptiveStream: true,
+    dynacast: true,
     audioCaptureDefaults: {
       autoGainControl: { ideal: true },
       echoCancellation: { ideal: true },
