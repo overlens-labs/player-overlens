@@ -40,7 +40,7 @@ export async function middleware(request: NextRequest) {
   // /s/ rotas são públicas: auth já foi validada pelo area-secreta antes de
   // construir a playerUrl. Segurança real fica nos tokens LiveKit.
   const isApiRoute = pathname.startsWith('/api/')
-  const isPublicPage = pathname.startsWith('/encerrado') || pathname.startsWith('/s/')
+  const isPublicPage = pathname.startsWith('/encerrado') || pathname.startsWith('/s/') || pathname.startsWith('/roda/')
 
   if (!user && !isApiRoute && !isPublicPage) {
     // Redireciona para login da área secreta com return_url

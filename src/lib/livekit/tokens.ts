@@ -1,4 +1,4 @@
-import { AccessToken } from 'livekit-server-sdk'
+import { AccessToken, TrackSource } from 'livekit-server-sdk'
 
 export type ParticipantMode = 'conversa' | 'observar'
 
@@ -80,5 +80,29 @@ export async function mintAdminObserverToken(params: {
     hidden: true, // invisível para outros participantes
   })
 
+  return await token.toJwt()
+}
+
+/**
+ * Token de roda de conversa do Mundo. TTL curto, uma sala só, assina os outros e publica só o próprio microfone e câmera.
+ * Sem compartilhar tela, sem dados (chat), sem metadata própria, nunca oculto e nunca gravador: quem ouve aparece na lista.
+ */
+export async function mintRodaToken(params: { identity: string; name: string; roomName: string }): Promise<string> {
+  const token = new AccessToken(process.env.LIVEKIT_API_KEY!, process.env.LIVEKIT_API_SECRET!, {
+    identity: params.identity,
+    name: params.name,
+    ttl: 300,
+  })
+  token.addGrant({
+    roomJoin: true,
+    room: params.roomName,
+    hidden: false,
+    recorder: false,
+    canSubscribe: true,
+    canPublish: true,
+    canPublishSources: [TrackSource.MICROPHONE, TrackSource.CAMERA],
+    canPublishData: false,
+    canUpdateOwnMetadata: false,
+  })
   return await token.toJwt()
 }

@@ -1,0 +1,27 @@
+// Contrato postMessage entre o Mundo (pai) e o Player em modo roda (iframe). Toda mensagem tem `type` com prefixo "roda:".
+// O Player só aceita comandos de window.parent e de uma origem permitida, e só responde a essa origem (nunca '*').
+//
+// Mundo -> Player:
+//   roda:conectar                      abre a mídia (o Mundo manda quando há 2 ou mais pessoas na roda)
+//   roda:desconectar                   fecha a mídia (5 s depois de sair da roda)
+//   roda:info { pessoas: [{ uid, nome, foto }] }   quem está na roda segundo o Mundo (foto = data:image/png;base64, estilizada)
+//   roda:admitir { uid }               um pedido de entrada foi aceito por quem está dentro
+// Player -> Mundo:
+//   roda:pronta                        o iframe carregou e autenticou
+//   roda:estado { conexao, ouvindo, mic, cam, erro? }   conexao: idle | conectando | conectada | indisponivel | trancada | cheia
+//   roda:falando { uids }              quem está falando agora (balão no Mundo)
+//   roda:tranca { valor }              estado do cadeado da sala (metadata), a cada mudança
+//   roda:admitido { uid, ok }          resposta a roda:admitir
+//   roda:sair                          a pessoa apertou Sair da roda
+
+export type ConexaoRoda = 'idle' | 'conectando' | 'conectada' | 'indisponivel' | 'trancada' | 'cheia'
+export interface PessoaInfo { uid: string; nome: string; foto: string | null }
+
+export function origensPermitidas(): string[] {
+  const l = [process.env.NEXT_PUBLIC_AREA_SECRETA_URL, ...(process.env.NEXT_PUBLIC_RODA_ORIGENS ?? '').split(',')]
+  const o: string[] = []
+  for (const u of l) { try { if (u && u.trim()) o.push(new URL(u.trim()).origin) } catch { /* ignora */ } }
+  return o
+}
+
+export const fotoValida = (f: unknown): f is string => typeof f === 'string' && f.length < 40_000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f)
