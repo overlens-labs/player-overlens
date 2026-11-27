@@ -163,7 +163,7 @@ html[data-roda], html[data-roda] body { background: transparent; }
 .roda-tiles { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 0 1 auto; min-width: 0; }
 .roda-tile { position: relative; width: 96px; height: 54px; border-radius: 8px; overflow: hidden; background: var(--surface-2); flex: none; outline: 2px solid transparent; transition: outline-color .15s; }
 .roda-tile.falando { outline-color: var(--brand-green); }
-.roda-tile img, .roda-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.roda-tile img, .roda-tile video { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
 .roda-tile .ini { display: flex; align-items: center; justify-content: center; height: 100%; font-family: var(--font-display); font-size: 20px; color: var(--text-muted); }
 .roda-tile .nome { position: absolute; left: 4px; bottom: 3px; max-width: calc(100% - 8px); padding: 0 5px; border-radius: 999px; background: rgba(0,0,0,.6); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roda-mais { display: flex; align-items: center; justify-content: center; width: 40px; height: 54px; border-radius: 8px; background: var(--surface-2); color: var(--text-muted); flex: none; }

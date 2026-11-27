@@ -75,10 +75,10 @@ export function RodaFaixa(p: FaixaProps) {
         {p.conexao === 'conectada' && !p.ouvindo && (
           <button type="button" className="roda-btn destaque" onClick={p.onOuvir}><Volume2 size={16} aria-hidden /> Ouvir</button>
         )}
-        <button type="button" className="roda-btn" aria-pressed={p.mic} aria-label={p.mic ? 'Desligar microfone' : 'Ligar microfone'} title={p.mic ? 'Desligar microfone' : 'Ligar microfone'} disabled={bloqueado} onClick={p.onMic}>
+        <button type="button" className="roda-btn" aria-pressed={p.mic} aria-label={p.mic ? 'Desligar microfone' : 'Ligar microfone'} title={p.mic ? 'Desligar microfone' : 'Ligar microfone'} disabled={bloqueado || p.conexao === 'conectando'} onClick={p.onMic}>
           {p.mic ? <Mic size={18} aria-hidden /> : <MicOff size={18} aria-hidden />}
         </button>
-        <button type="button" className="roda-btn" aria-pressed={p.cam} aria-label={p.cam ? 'Desligar câmera' : 'Ligar câmera'} title={p.cam ? 'Desligar câmera' : 'Ligar câmera'} disabled={bloqueado} onClick={p.onCam}>
+        <button type="button" className="roda-btn" aria-pressed={p.cam} aria-label={p.cam ? 'Desligar câmera' : 'Ligar câmera'} title={p.cam ? 'Desligar câmera' : 'Ligar câmera'} disabled={bloqueado || p.conexao === 'conectando'} onClick={p.onCam}>
           {p.cam ? <Video size={18} aria-hidden /> : <VideoOff size={18} aria-hidden />}
         </button>
         <button type="button" className="roda-btn" aria-pressed={p.trancada} aria-label={p.trancada ? 'Destrancar a conversa' : 'Trancar a conversa'} title={p.trancada ? 'Destrancar a conversa' : 'Tornar conversa privada'} disabled={bloqueado || p.ocupado} onClick={p.onTranca}>

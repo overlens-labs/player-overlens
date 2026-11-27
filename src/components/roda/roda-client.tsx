@@ -27,7 +27,7 @@ const OPCOES: RoomOptions = {
   publishDefaults: { audioPreset: AudioPresets.speech, dtx: true, red: true, simulcast: true, videoSimulcastLayers: [VideoPresets.h180] },
 }
 
-interface Rep { ouvindo: boolean; mic: boolean; cam: boolean }
+interface Rep { conectada: boolean; ouvindo: boolean; mic: boolean; cam: boolean }
 
 /** Dentro da sala LiveKit: junta quem está conectado com a lista do Mundo e fala com o Mundo (falando, cadeado, estado). */
 function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoAlternarTranca, aoSair, aviso, pendTranca }: {
@@ -45,7 +45,7 @@ function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMi
   const conectada = estadoCx === ConnectionState.Connected
   const fotos = useMemo(() => new Map(info.map(i => [i.uid, i])), [info])
 
-  useEffect(() => { aoRep({ ouvindo: conectada && canPlayAudio, mic: isMicrophoneEnabled, cam: isCameraEnabled }) }, [conectada, canPlayAudio, isMicrophoneEnabled, isCameraEnabled, aoRep])
+  useEffect(() => { aoRep({ conectada, ouvindo: conectada && canPlayAudio, mic: isMicrophoneEnabled, cam: isCameraEnabled }) }, [conectada, canPlayAudio, isMicrophoneEnabled, isCameraEnabled, aoRep])
 
   // quem está falando (balão no Mundo) e o cadeado (metadata da sala: vale para todos que estão dentro)
   useEffect(() => {
@@ -76,7 +76,7 @@ function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMi
   return (
     <>
       <RodaFaixa conexao={conectada ? 'conectada' : 'conectando'} pessoas={pessoas} mic={isMicrophoneEnabled} cam={isCameraEnabled} trancada={trancada} ouvindo={canPlayAudio}
-        ocupado={false} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
+        ocupado={!conectada} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
       <RoomAudioRenderer />
     </>
   )
@@ -96,7 +96,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const [prefer, setPrefer] = useState({ mic: false, cam: false })
   const [trancada, setTrancada] = useState(false)
   const [aviso, setAviso] = useState<string | null>(null)
-  const [rep, setRep] = useState<Rep>({ ouvindo: false, mic: false, cam: false })
+  const [rep, setRep] = useState<Rep>({ conectada: false, ouvindo: false, mic: false, cam: false })
   const encerrando = useRef(false)
   const pendTranca = useRef(false)
   const bearerRef = useRef<string | null>(null)
@@ -129,7 +129,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
 
   const fechar = useCallback((c: ConexaoRoda = 'idle') => {
     encerrando.current = true
-    setCx(null); setQuer(false); setPrefer({ mic: false, cam: false }); setRep({ ouvindo: false, mic: false, cam: false }); setConexao(c)
+    setCx(null); setQuer(false); setPrefer({ mic: false, cam: false }); setRep({ conectada: false, ouvindo: false, mic: false, cam: false }); setConexao(c)
   }, [])
 
   // token sob demanda (conexão preguiçosa): só quando o Mundo manda conectar ou a pessoa liga mic, câmera ou cadeado
@@ -147,7 +147,9 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   }, [quer, cx, authPronta, base, cab, fechar])
 
   // estado para o Mundo
-  useEffect(() => { enviar({ type: 'roda:estado', conexao, ouvindo: rep.ouvindo, mic: rep.mic, cam: rep.cam }) }, [conexao, rep, enviar])
+  // 'conectada' só quando a sala LiveKit conectou de fato (o token chegar não basta: o cadeado exige estar na sala)
+  const conexaoReal: ConexaoRoda = cx && conexao === 'conectada' && !rep.conectada ? 'conectando' : conexao
+  useEffect(() => { enviar({ type: 'roda:estado', conexao: conexaoReal, ouvindo: rep.ouvindo, mic: rep.mic, cam: rep.cam }) }, [conexaoReal, rep, enviar])
   const aoFalando = useCallback((uids: string[]) => enviar({ type: 'roda:falando', uids }), [enviar])
   const aoTranca = useCallback((v: boolean) => { setTrancada(v); enviar({ type: 'roda:tranca', valor: v }) }, [enviar])
 
@@ -160,7 +162,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
     if (!cx) { pendTranca.current = true; setQuer(true); return }
     const acao = trancada ? 'destrancar' : 'trancar'
     setTrancada(!trancada)
-    void chamar(acao).then(ok => { if (!ok) setTrancada(trancada) })
+    void chamar(acao).then(ok => { if (!ok) { setTrancada(trancada); setAviso('Não foi possível trancar agora. Tente de novo.') } else setAviso(null) })
   }, [cx, trancada, chamar])
 
   // comandos do Mundo: só de window.parent e de origem permitida
@@ -228,8 +230,8 @@ function Alternadores({ refs }: { refs: React.MutableRefObject<{ mic: () => void
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant()
   useEffect(() => {
     refs.current = {
-      mic: () => { void localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled) },
-      cam: () => { void localParticipant.setCameraEnabled(!isCameraEnabled) },
+      mic: () => { localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled).catch(e => console.error('[roda] microfone', e)) },
+      cam: () => { localParticipant.setCameraEnabled(!isCameraEnabled).catch(e => console.error('[roda] câmera', e)) },
     }
   })
   return null
