@@ -78,3 +78,12 @@ Fonte: [docs de assinatura de mídia (adaptive stream)](https://docs.livekit.io/
 
 ## Fora de escopo declarado
 Gravação, legendas ao vivo, reações, levantar a mão, planos de fundo virtuais: cada um é produto novo e, em parte, fornecedor ou custo recorrente. O contrato social do Player ("este encontro não é gravado") os desencoraja.
+
+## Adendo (rodada 1, P1b): tamanho da própria imagem sozinho e em dupla
+
+Pergunta do Matheus: o 3% da janelinha é o padrão dos outros players? Busca refeita, só em páginas de ajuda e guias; nenhuma fonte dá tamanho em pixels.
+
+- **Meet.** A Ajuda do Meet ([ver pessoas](https://support.google.com/meet/answer/9292748)) diz que, numa reunião de **2 pessoas**, a própria imagem aparece como **janela flutuante no canto inferior direito**, que se arrasta e se minimiza; com a terceira pessoa ou uma apresentação ela entra na grade. A preferência é lembrada nas reuniões seguintes. **Sozinho**: a ajuda não descreve. A correção importa: o benchmark da rodada 0 escreveu "sozinho (ou em 1 a 1)", e a fonte só sustenta o caso de 2 pessoas.
+- **Zoom.** Guia de universidade ([UNCA](https://kb.unca.edu/kb/zoom-video-display-layouts), secundário): com você e mais uma pessoa, a sua imagem fica menor no topo e a da outra abaixo. **Sozinho**: sem fonte; o guia só cita o botão de tela cheia "se você está sozinho", o que sugere que a imagem própria ocupa a janela. Há "ocultar autovisualização" (já citado acima).
+- **Gather.** Sozinho vê o mapa; há opção de ocultar a própria imagem (fontes acima). Nada sobre tamanho.
+- **Conclusão.** Nenhuma fonte confirma imagem pequena para quem está sozinho; o que está documentado é flutuante pequena **a dois** (Meet). Para sozinho, minha impressão de uso (não verificada em fonte) é que Meet e Zoom mostram a própria imagem grande, porque não há mais nada para mostrar. Por isso a decisão passou a ser: sozinho, cartão médio (480 px) com a espera ao lado; a dois ou mais, flutuante de 320 px (140 px em 390). Os pixels exatos são escolha do Player, não cópia de terceiro.

@@ -1,0 +1,246 @@
+{
+  "run": "980f78",
+  "quando": "2026-11-27T00:51:22.221Z",
+  "resultados": [
+    {
+      "modo": "standalone",
+      "vp": 1440,
+      "preview": "capturas/standalone-1440-preview.png",
+      "previewMsLoad": 3458,
+      "msCliqueAteTile": 818,
+      "passos": [
+        {
+          "N": 1,
+          "msAteVerTodos": 2,
+          "captura": "capturas/standalone-1440-n1.png",
+          "viewport": {
+            "vw": 1440,
+            "vh": 900
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 1440,
+            "h": 804
+          },
+          "tiles": 1,
+          "tilesComVideo": 1,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 480,
+            "h": 270,
+            "pctDaAreaDeVideo": 0.112,
+            "crop": 0
+          },
+          "menorTile": 129600,
+          "cropMedio": 0,
+          "falando": 1,
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 1,
+            "semNomeAcessivel": 0,
+            "soComTitle": 0,
+            "transbordaHorizontal": false,
+            "altura": 56
+          },
+          "rolagemHorizontal": false,
+          "nomeDaSalaVisivel": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 0,
+            "resolucoes": [],
+            "kbpsTotalRecebido": 0
+          }
+        },
+        {
+          "N": 2,
+          "msAteVerTodos": 1011,
+          "captura": "capturas/standalone-1440-n2.png",
+          "viewport": {
+            "vw": 1440,
+            "vh": 900
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 1440,
+            "h": 804
+          },
+          "tiles": 2,
+          "tilesComVideo": 2,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 320,
+            "h": 180,
+            "pctDaAreaDeVideo": 0.05,
+            "crop": 0
+          },
+          "menorTile": 57600,
+          "cropMedio": 0.035,
+          "falando": 2,
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 1,
+            "semNomeAcessivel": 0,
+            "soComTitle": 0,
+            "transbordaHorizontal": false,
+            "altura": 56
+          },
+          "rolagemHorizontal": false,
+          "nomeDaSalaVisivel": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 1,
+            "resolucoes": [
+              "1280x720@20"
+            ],
+            "kbpsTotalRecebido": 710
+          }
+        }
+      ],
+      "tokenCalls": 1,
+      "chat": {
+        "painelVisivel": true,
+        "largura": 256
+      },
+      "hashLimpoNoIframe": true,
+      "urlsComToken": [],
+      "erros": [],
+      "heartbeats": 0
+    },
+    {
+      "modo": "standalone",
+      "vp": 390,
+      "preview": "capturas/standalone-390-preview.png",
+      "previewMsLoad": 3231,
+      "msCliqueAteTile": 818,
+      "passos": [
+        {
+          "N": 1,
+          "msAteVerTodos": 1,
+          "captura": "capturas/standalone-390-n1.png",
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 390,
+            "h": 736
+          },
+          "tiles": 1,
+          "tilesComVideo": 1,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 326,
+            "h": 183,
+            "pctDaAreaDeVideo": 0.208,
+            "crop": 0.002
+          },
+          "menorTile": 59658,
+          "cropMedio": 0.002,
+          "falando": 1,
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 3,
+            "semNomeAcessivel": 0,
+            "soComTitle": 0,
+            "transbordaHorizontal": false,
+            "altura": 68
+          },
+          "rolagemHorizontal": false,
+          "nomeDaSalaVisivel": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 0,
+            "resolucoes": [],
+            "kbpsTotalRecebido": 0
+          }
+        },
+        {
+          "N": 2,
+          "msAteVerTodos": 1005,
+          "captura": "capturas/standalone-390-n2.png",
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 390,
+            "h": 736
+          },
+          "tiles": 2,
+          "tilesComVideo": 2,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 140,
+            "h": 105,
+            "pctDaAreaDeVideo": 0.051,
+            "crop": 0.25
+          },
+          "menorTile": 14700,
+          "cropMedio": 0.126,
+          "falando": 2,
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 3,
+            "semNomeAcessivel": 0,
+            "soComTitle": 0,
+            "transbordaHorizontal": false,
+            "altura": 68
+          },
+          "rolagemHorizontal": false,
+          "nomeDaSalaVisivel": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 1,
+            "resolucoes": [
+              "320x180@20"
+            ],
+            "kbpsTotalRecebido": 96
+          }
+        }
+      ],
+      "tokenCalls": 1,
+      "chat": {
+        "painelVisivel": true,
+        "largura": 390
+      },
+      "hashLimpoNoIframe": true,
+      "urlsComToken": [],
+      "erros": [],
+      "heartbeats": 0
+    }
+  ]
+}

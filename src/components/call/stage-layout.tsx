@@ -125,11 +125,13 @@ function Espera({
   allRooms,
   counts,
   onAtravessar,
+  topo,
 }: {
   room: RoomLite
   allRooms: RoomLite[]
   counts: RoomCount[]
   onAtravessar: (roomId: string) => void
+  topo?: React.ReactNode
 }) {
   const comGente = allRooms
     .filter(r => r.id !== room.id)
@@ -137,7 +139,8 @@ function Espera({
     .filter(x => x.n > 0)
   return (
     <div className="h-full w-full flex items-center justify-center px-6 overflow-y-auto" role="status">
-      <div className="max-w-md w-full flex flex-col items-center text-center gap-4 my-auto">
+      <div className="max-w-md w-full flex flex-col items-center text-center gap-4 my-auto py-4">
+        {topo}
         <h2 className="font-display uppercase tracking-wide text-[var(--text-primary)] text-base">{txt.soVoce}</h2>
         <p className="text-sm text-[var(--text-muted)]">{txt.pronta}</p>
         {room.anchor_prompt && <PromptAnchor text={room.anchor_prompt} className="!text-sm !text-[var(--text-muted)]" />}
@@ -172,41 +175,92 @@ function Espera({
   )
 }
 
-function AutoVisualizacao({ track, estreito }: { track: TrackRef; estreito: boolean }) {
+function useRecolhida() {
   const [recolhida, setRecolhida] = useState(lerRecolhida)
   const alternar = useCallback((v: boolean) => {
     setRecolhida(v)
     gravarRecolhida(v)
   }, [])
+  return [recolhida, alternar] as const
+}
 
-  if (recolhida) {
-    return (
-      <button
-        type="button"
-        onClick={() => alternar(false)}
-        className="absolute right-3 bottom-3 z-10 min-h-[28px] rounded-xs bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-primary)] cursor-pointer"
-      >
-        {txt.mostrar}
-      </button>
-    )
-  }
+function BotaoRecolher({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={txt.recolher}
+      onClick={onClick}
+      className="absolute top-1 left-1 z-10 h-7 w-7 flex items-center justify-center rounded-xs bg-black/60 text-xs text-[var(--text-primary)] cursor-pointer"
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+
+function BotaoMostrar({ onClick, className }: { onClick: () => void; className: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`min-h-[28px] rounded-xs bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--text-primary)] cursor-pointer ${className}`}
+    >
+      {txt.mostrar}
+    </button>
+  )
+}
+
+/** Com 2 ou mais pessoas: janela flutuante no canto inferior direito. */
+function AutoFlutuante({
+  track,
+  estreito,
+  recolhida,
+  alternar,
+}: {
+  track: TrackRef
+  estreito: boolean
+  recolhida: boolean
+  alternar: (v: boolean) => void
+}) {
+  if (recolhida) return <BotaoMostrar onClick={() => alternar(false)} className="absolute right-3 bottom-3 z-10" />
   return (
     <div
       data-autovisualizacao
       className="absolute right-3 bottom-3 z-10 rounded-sm overflow-hidden shadow-lg"
-      style={estreito ? { width: 112, height: 84 } : { width: 240, height: 135 }}
+      style={estreito ? { width: 140, height: 105 } : { width: 320, height: 180 }}
     >
       <ParticipantTile trackRef={track} />
-      <button
-        type="button"
-        aria-label={txt.recolher}
-        onClick={() => alternar(true)}
-        className="absolute top-1 left-1 z-10 h-7 w-7 flex items-center justify-center rounded-xs bg-black/60 text-xs text-[var(--text-primary)] cursor-pointer"
-      >
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-          <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BotaoRecolher onClick={() => alternar(true)} />
+    </div>
+  )
+}
+
+/** Sozinho: cartão médio na área principal, acima do painel de espera. */
+function AutoCartao({
+  track,
+  w,
+  h,
+  recolhida,
+  alternar,
+}: {
+  track: TrackRef
+  w: number
+  h: number
+  recolhida: boolean
+  alternar: (v: boolean) => void
+}) {
+  if (recolhida) return <BotaoMostrar onClick={() => alternar(false)} className="" />
+  const estreito = w < LARGURA_CELULAR
+  const cw = estreito ? w - 48 : 480
+  let ch = Math.round((cw * 9) / 16)
+  if (estreito && ch > h * 0.35) {
+    ch = Math.round(h * 0.35)
+  }
+  return (
+    <div data-autovisualizacao className="relative rounded-sm overflow-hidden shrink-0" style={{ width: cw, height: ch }}>
+      <ParticipantTile trackRef={track} />
+      <BotaoRecolher onClick={() => alternar(true)} />
     </div>
   )
 }
@@ -231,8 +285,10 @@ export function StageLayout({
   const [boxRef, { w, h }] = useTamanho<HTMLDivElement>()
   const { self, others } = separarTracks(tracks)
   const celular = w > 0 && w < LARGURA_CELULAR
-  const flutuante = !!self && (celular || others.length <= 1)
-  const lista = flutuante ? others : tracks
+  const [recolhida, alternar] = useRecolhida()
+  const sozinho = !!self && others.length === 0
+  const flutuante = !!self && !sozinho && (celular || others.length <= 1)
+  const lista = flutuante || sozinho ? others : tracks
   const visiveis = celular ? MAX_VISIVEIS_CELULAR : MAX_NA_GRADE
   const ordenadas = useOrdemEstavel(lista, visiveis)
   const mostradas = celular ? ordenadas : ordenadas.slice(0, MAX_NA_GRADE)
@@ -240,7 +296,15 @@ export function StageLayout({
 
   let corpo: React.ReactNode = null
   if (w > 0 && mostradas.length === 0) {
-    corpo = <Espera room={room} allRooms={allRooms} counts={counts} onAtravessar={onAtravessar} />
+    corpo = (
+      <Espera
+        room={room}
+        allRooms={allRooms}
+        counts={counts}
+        onAtravessar={onAtravessar}
+        topo={self ? <AutoCartao track={self} w={w} h={h} recolhida={recolhida} alternar={alternar} /> : undefined}
+      />
+    )
   } else if (celular) {
     const largura = w - 2 * GAP
     corpo = (
@@ -275,7 +339,7 @@ export function StageLayout({
           {txt.maisPessoas(ocultas)}
         </p>
       )}
-      {flutuante && self && <AutoVisualizacao track={self} estreito={celular} />}
+      {flutuante && self && <AutoFlutuante track={self} estreito={celular} recolhida={recolhida} alternar={alternar} />}
     </div>
   )
 }
