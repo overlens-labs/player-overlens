@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Room } from 'livekit-server-sdk'
 import { createClient, createClientWithJwt } from '@/lib/supabase/server'
-import { CAPACIDADE_CORREDOR, CENAS_CORREDOR, ehCorredor } from '@/lib/roda-mensagens'
+import { CAPACIDADE_CORREDOR, CAPACIDADE_SEDE, CENA_SEDE_RE, corredorValeNaCena, ehCorredor, escopoDaCena, ESPACO_SEDE_RE } from '@/lib/roda-mensagens'
 
 /** Espaços que o Mundo conhece. A geometria mora no Mundo; aqui só a cena e a capacidade (a sala LiveKit limita por elas). */
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
@@ -14,7 +14,9 @@ export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> 
 export const salaDaRoda = (cena: string, espaco: string) => `roda_${cena}_${espaco}`
 
 export function resolverEspaco(cena: string, espaco: string) {
-  if (ehCorredor(espaco)) return CENAS_CORREDOR.includes(cena) ? { espaco, cena, capacidade: CAPACIDADE_CORREDOR, sala: salaDaRoda(cena, espaco) } : null
+  if (ehCorredor(espaco)) return corredorValeNaCena(cena) ? { espaco, cena, capacidade: CAPACIDADE_CORREDOR, sala: salaDaRoda(cena, espaco) } : null
+  // Sede: salas de mídia `roda_sede-*`. Espaços nomeados chegam com os interiores; até lá vale o padrão, com teto fixo.
+  if (CENA_SEDE_RE.test(cena)) return ESPACO_SEDE_RE.test(espaco) ? { espaco, cena, capacidade: CAPACIDADE_SEDE, sala: salaDaRoda(cena, espaco) } : null
   const def = Object.prototype.hasOwnProperty.call(ESPACOS_RODA, espaco) ? ESPACOS_RODA[espaco] : null
   if (!def || def.cena !== cena) return null
   return { espaco, cena, capacidade: def.capacidade, sala: salaDaRoda(cena, espaco) }
@@ -49,6 +51,14 @@ export function dentroDoLimite(chave: string, max: number, janelaMs = 60_000): b
 const ACTIVE_STATUSES = ['ativo', 'inadimplente', 'carencia'] // mesmo whitelist do gate da area-secreta
 const eventoApenas = (tier: string | null) => !!tier && tier.startsWith('evento')
 
+/** Pergunta ao banco, com o JWT da pessoa (o client acima já o carrega), se ela entra na Sede. Qualquer erro ou resposta que não seja true nega. */
+export async function sedeAutoriza(supabase: { schema: (s: string) => { rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> } }, escopo: 'sede' | 'equipe'): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.schema('mentorados').rpc(escopo === 'equipe' ? 'sede_eh_equipe' : 'sede_pode_entrar')
+    return !error && data === true
+  } catch { return false }
+}
+
 export interface PedidoRoda { uid: string; nome: string; espaco: string; cena: string; capacidade: number; sala: string }
 
 /** Cabeçalho do Player, sessão (cookie ou Bearer, como no iframe), membro com acesso ativo (nunca convidado de evento) e espaço conhecido. */
@@ -61,6 +71,9 @@ export async function abrirPedidoRoda(req: NextRequest, cena: string, espaco: st
   const { data: { user } } = await supabase.auth.getUser(jwt ?? undefined)
   if (!user?.email) return negar(401, 'Não autenticado')
   const { data: member } = await supabase.from('members').select('name, status, access_tier').eq('email', user.email).maybeSingle()
-  if (!member || !ACTIVE_STATUSES.includes(member.status as string) || eventoApenas(member.access_tier as string | null)) return negar(403, 'Acesso negado')
+  const escopo = escopoDaCena(cena)
+  // Convidado da Sede pode ser de tier evento: nas cenas da Sede quem decide é o convite, não o tier.
+  if (!member || !ACTIVE_STATUSES.includes(member.status as string) || (escopo === 'nenhum' && eventoApenas(member.access_tier as string | null))) return negar(403, 'Acesso negado')
+  if (escopo !== 'nenhum' && !(await sedeAutoriza(supabase, escopo))) return negar(403, 'Acesso negado', 'sede')
   return { uid: user.id, nome: ((member.name as string | null) ?? user.email.split('@')[0]).slice(0, 80), ...def }
 }

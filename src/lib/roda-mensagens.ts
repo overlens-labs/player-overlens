@@ -36,4 +36,19 @@ export const fotoValida = (f: unknown): f is string => typeof f === 'string' && 
 export const CORREDOR_RE = /^corredor-[0-9a-f]{12}$/
 export const CAPACIDADE_CORREDOR = 8
 export const CENAS_CORREDOR = ['exterior', 'cowork']
+
+/**
+ * Sede Overlens: cenas `sede-*` são privadas. O Player só emite token (e só mexe no cadeado) se o banco disser que a pessoa pode
+ * entrar (mentorados.sede_pode_entrar: equipe ou convite válido), chamado com o JWT dela. Cenas só da equipe (núcleo, câmara)
+ * exigem mentorados.sede_eh_equipe. Sem resposta clara do banco, nega. Os ids das cenas só da equipe espelham a area-secreta
+ * (src/lib/mundo/sede.ts) e são provisórios até os interiores fecharem.
+ */
+export const CENAS_SEDE_SO_EQUIPE = ['sede-nucleo', 'sede-camara']
+export const CENA_SEDE_RE = /^sede-[a-z0-9]{1,24}$/
+export const ESPACO_SEDE_RE = /^[a-z0-9_]{1,40}$/
+export const CAPACIDADE_SEDE = 8
+export type EscopoSede = 'nenhum' | 'sede' | 'equipe'
+export const escopoDaCena = (cena: string): EscopoSede => (CENAS_SEDE_SO_EQUIPE.includes(cena) ? 'equipe' : cena.startsWith('sede-') ? 'sede' : 'nenhum')
 export const ehCorredor = (espaco: string) => CORREDOR_RE.test(espaco)
+/** Conversa de corredor vale nas cenas abertas e nas cenas da Sede (a autorização da Sede é conferida no token). */
+export const corredorValeNaCena = (cena: string) => CENAS_CORREDOR.includes(cena) || CENA_SEDE_RE.test(cena)
