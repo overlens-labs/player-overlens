@@ -111,7 +111,10 @@ function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTran
 }
 
 export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
-  const embutido = typeof window !== 'undefined' && window.self !== window.top
+  // Só depois de montar: no servidor window não existe, e ler no render fazia o cliente (em iframe) divergir do HTML do servidor (React #418).
+  const [embutido, setEmbutido] = useState(false)
+  const [montado, setMontado] = useState(false)
+  useEffect(() => { setEmbutido(window.self !== window.top); setMontado(true) }, [])
   const origens = useMemo(() => origensPermitidas(), [])
   const origemPai = useRef<string | null>(null)
   const [authPronta, setAuthPronta] = useState(false)
@@ -127,6 +130,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const [rep, setRep] = useState<Rep>({ conectada: false, ouvindo: false, mic: false, cam: false })
   const encerrando = useRef(false)
   const pendTranca = useRef(false)
+  const telaTentando = useRef(false) // enquanto a captura de tela está em curso, a falha é da tela, não do mic/câmera
   const bearerRef = useRef<string | null>(null)
   bearerRef.current = bearer
 
@@ -232,6 +236,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
 
   const sair = () => { enviar({ type: 'roda:sair' }); fechar('idle') }
 
+  if (!montado) return null
   if (!embutido) return <p className="p-4 text-sm text-[var(--text-muted)]">Esta faixa funciona dentro do Mundo.</p>
 
   const idleView = (
@@ -245,10 +250,10 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
       {cx ? (
         <LiveKitRoom serverUrl={cx.wsUrl} token={cx.token} connect audio={prefer.mic} video={prefer.cam} options={OPCOES}
           onDisconnected={() => { if (!encerrando.current) fechar('idle') }}
-          onMediaDeviceFailure={() => setAviso('Não foi possível usar o microfone ou a câmera.')}>
+          onMediaDeviceFailure={() => { if (!telaTentando.current) setAviso('Não foi possível usar o microfone ou a câmera.') }}>
           <RodaConectada telaPermitida={escopoDaCena(cena) !== 'nenhum'} titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
             aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoTela={() => { ligarOuDesligar.current.tela() }} aoPalco={aoPalco} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
-          <Alternadores refs={ligarOuDesligar} />
+          <Alternadores refs={ligarOuDesligar} telaTentando={telaTentando} aoErroTela={() => setAviso('Não foi possível compartilhar a tela.')} />
         </LiveKitRoom>
       ) : idleView}
     </main>
@@ -256,16 +261,22 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
 }
 
 /** Entrega ao pai os handlers de mic e câmera da sala conectada (chamados dentro do clique, como o Safari exige). */
-function Alternadores({ refs }: { refs: React.MutableRefObject<{ mic: () => void; cam: () => void; tela: () => void }> }) {
+function Alternadores({ refs, telaTentando, aoErroTela }: { refs: React.MutableRefObject<{ mic: () => void; cam: () => void; tela: () => void }>; telaTentando: React.MutableRefObject<boolean>; aoErroTela: () => void }) {
   const { localParticipant, isMicrophoneEnabled, isCameraEnabled, isScreenShareEnabled } = useLocalParticipant()
   useEffect(() => {
     refs.current = {
       mic: () => { localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled).catch(e => console.error('[roda] microfone', e)) },
       cam: () => { localParticipant.setCameraEnabled(!isCameraEnabled).catch(e => console.error('[roda] câmera', e)) },
-      // getDisplayMedia sai dentro do clique (Safari exige gesto); cancelar o seletor não é erro
+      // getDisplayMedia sai dentro do clique (Safari exige gesto); cancelar o seletor (NotAllowedError/AbortError) não é erro
       tela: () => {
+        telaTentando.current = true
         localParticipant.setScreenShareEnabled(!isScreenShareEnabled, isScreenShareEnabled ? undefined : { audio: true, contentHint: 'detail' })
-          .catch(e => { if ((e as { name?: string })?.name !== 'NotAllowedError') console.error('[roda] tela', e) })
+          .catch(e => {
+            const n = (e as { name?: string })?.name
+            if (n === 'NotAllowedError' || n === 'AbortError') return
+            console.error('[roda] tela', e); aoErroTela()
+          })
+          .finally(() => { telaTentando.current = false })
       },
     }
   })
