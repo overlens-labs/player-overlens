@@ -205,3 +205,21 @@ html[data-roda], html[data-roda] body { background: transparent; }
 }
 @media (max-width: 420px) { .roda-meio { display: none; } }
 @media (prefers-reduced-motion: reduce) { .roda-tile, .roda-faixa .girar { transition: none; animation: none; } }
+
+/* Tela compartilhada vira foco: a tela ocupa o resto da largura e as pessoas ficam numa coluna estreita (LAY-04). */
+.lk-focus-layout {
+  height: 100%;
+  grid-template-columns: minmax(0, 168px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.lk-focus-layout > .lk-carousel { min-width: 0; min-height: 0; }
+.lk-focus-layout > .lk-focused-participant { min-width: 0; min-height: 0; }
+.lk-focus-layout .lk-focused-participant .lk-participant-media-video[data-lk-source="screen_share"] { background-color: #000; }
+@media (max-width: 600px) {
+  .lk-focus-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 84px;
+  }
+  .lk-focus-layout > .lk-carousel { order: 1; flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+  .lk-focus-layout > .lk-carousel > * { width: 120px; height: auto; }
+}

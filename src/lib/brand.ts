@@ -4,7 +4,7 @@
  */
 export const brand = {
   colors: {
-    bgBase: '#09090b',       // zinc-950
+    bgBase: '#000000',       // preto absoluto
     surface1: '#18181b',     // zinc-900
     surface2: '#27272a',     // zinc-800
     textPrimary: '#fafafa',  // zinc-50

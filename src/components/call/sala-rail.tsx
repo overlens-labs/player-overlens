@@ -64,7 +64,7 @@ export function SalaRail({
                   text-xs font-mono tabular-nums shrink-0 mt-0.5
                   ${isFull ? 'text-[var(--text-subtle)]' : 'text-[var(--brand-green)]'}
                 `}>
-                  {isFull ? '⛔' : count > 0 ? count : '—'}
+                  {isFull ? 'Cheia' : count > 0 ? count : ''}
                 </span>
               </div>
             </button>

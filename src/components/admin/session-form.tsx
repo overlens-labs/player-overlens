@@ -116,7 +116,7 @@ export function SessionForm({ sessionId, initialData }: SessionFormProps) {
             type="text"
             value={title}
             onChange={e => setTitle(e.target.value)}
-            placeholder="Ex: Atravessamentos — Abril 2026"
+            placeholder="Ex: Atravessamentos, abril de 2026"
             required
             className="input-base"
           />

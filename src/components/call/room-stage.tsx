@@ -94,7 +94,18 @@ function InCallUI({
       { source: Track.Source.Camera, withPlaceholder: true },
       { source: Track.Source.ScreenShare, withPlaceholder: false },
     ],
-    { updateOnlyOn: [RoomEvent.ActiveSpeakersChanged], onlySubscribed: false },
+    {
+      updateOnlyOn: [
+        RoomEvent.ActiveSpeakersChanged,
+        RoomEvent.TrackPublished,
+        RoomEvent.TrackUnpublished,
+        RoomEvent.TrackSubscribed,
+        RoomEvent.TrackUnsubscribed,
+        RoomEvent.ParticipantConnected,
+        RoomEvent.ParticipantDisconnected,
+      ],
+      onlySubscribed: false,
+    },
   )
 
   // Dedupe por participant.identity para evitar tiles fantasmas durante transições.
@@ -127,24 +138,48 @@ function InCallUI({
   // Auto-pin de screen share — padrão do prefab VideoConference oficial.
   // Quando alguém compartilha a tela, pina automaticamente. Quando para, desfaz.
   const autoPinRef = useRef<TrackReferenceOrPlaceholder | null>(null)
+  const compartilhamentos = tracks.filter(
+    t => t.source === Track.Source.ScreenShare && isTrackReference(t),
+  )
+  const chaveCompartilhamentos = compartilhamentos
+    .map(t => (isTrackReference(t) ? `${t.publication.trackSid}_${t.publication.isSubscribed}` : ''))
+    .join()
   useEffect(() => {
-    const screenShares = tracks.filter(
-      (t): t is typeof t & { source: Track.Source.ScreenShare } =>
-        t.source === Track.Source.ScreenShare && isTrackReference(t),
-    )
     const prev = autoPinRef.current
-
-    if (screenShares.length > 0) {
-      const current = screenShares[0]
-      if (!prev) {
-        layoutContext.pin.dispatch?.({ msg: 'set_pin', trackReference: current })
-        autoPinRef.current = current
-      }
-    } else if (prev) {
+    const assinado = compartilhamentos.find(t => isTrackReference(t) && t.publication.isSubscribed)
+    if (assinado && !prev) {
+      layoutContext.pin.dispatch?.({ msg: 'set_pin', trackReference: assinado })
+      autoPinRef.current = assinado
+    } else if (
+      prev &&
+      !compartilhamentos.some(
+        t =>
+          isTrackReference(t) &&
+          isTrackReference(prev) &&
+          t.publication.trackSid === prev.publication.trackSid,
+      )
+    ) {
       layoutContext.pin.dispatch?.({ msg: 'clear_pin' })
       autoPinRef.current = null
     }
-  }, [tracks, layoutContext])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chaveCompartilhamentos, layoutContext])
+
+  // O botão de fixar do LiveKit vem sem nome acessível: rotula pelo nome da pessoa e pelo estado.
+  useEffect(() => {
+    const rotular = () => {
+      document.querySelectorAll<HTMLButtonElement>('.lk-focus-toggle-button').forEach(b => {
+        if (b.getAttribute('aria-label')) return
+        const nome = b.closest('.lk-participant-tile')?.querySelector('.lk-participant-name')?.textContent?.trim()
+        const fixado = !!b.closest('.lk-focused-participant') || b.getAttribute('aria-pressed') === 'true'
+        b.setAttribute('aria-label', `${fixado ? 'Soltar' : 'Fixar'}${nome ? ` ${nome}` : ' participante'}`)
+      })
+    }
+    rotular()
+    const mo = new MutationObserver(rotular)
+    mo.observe(document.body, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [])
 
   const carouselTracks = focusTrack
     ? tracks.filter(
@@ -160,8 +195,6 @@ function InCallUI({
   // Sozinho e sem foco: a espera já traz o prompt-âncora em destaque
   const soSozinho = !focusTrack && separarTracks(tracks).others.length === 0
 
-  const isReconnecting = connectionState === ConnectionState.Reconnecting
-
   return (
     <LayoutContextProvider value={layoutContext}>
     <div className="flex flex-col h-screen">
@@ -172,11 +205,6 @@ function InCallUI({
             <span className="font-display text-xs uppercase tracking-wide text-[var(--text-primary)]">
               {room.name}
             </span>
-            {isReconnecting && (
-              <span className="text-xs text-[var(--brand-amber)] animate-pulse">
-                {copy.inCall.reconnecting}
-              </span>
-            )}
           </div>
           <button
             onClick={onLeave}
