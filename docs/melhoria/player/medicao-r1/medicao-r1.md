@@ -2,7 +2,7 @@
 
 Data: 2026-11-26. Código: `melhoria/player-r1` (merge com `labs/main` f4352df, modo roda, mais o commit de fechamento). Build de produção (`next build` + `next start -p 3011`), harness `scripts/harness/medir-player.mjs --fala=30 --tela=1 --reconexao --permanencia=70`, standalone, embed e standalone-camoff, 1440 e 390, N=1, 2, 4, 8 (embed e camoff só até N=2). Evidência: `medicao.json` e `capturas/`. Nada gravado em `study_presence` (rotas interceptadas); contas `mundo-teste`. Notas na escala de `criterios.md`; nota sem evidência é zero, e o que o harness não alcança está dito em "faltou".
 
-Placar: 14 critérios, 8 com nota 9 ou mais? Não: ver coluna. Resumo ao fim.
+
 
 | Critério | Base r0 | Nota r1 | Evidência | Faltou para 9 ou mais |
 |---|---|---|---|---|
