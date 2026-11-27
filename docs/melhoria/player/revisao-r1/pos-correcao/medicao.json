@@ -1,0 +1,1143 @@
+{
+  "run": "c57ed2",
+  "quando": "2026-11-27T01:39:26.279Z",
+  "fala": true,
+  "resultados": [
+    {
+      "modo": "standalone",
+      "vp": 1440,
+      "preview": "capturas/standalone-1440-preview.png",
+      "previewMsLoad": 3260,
+      "msCliqueAteTile": 820,
+      "passos": [
+        {
+          "N": 1,
+          "msAteVerTodos": 3,
+          "captura": "capturas/standalone-1440-n1.png",
+          "viewport": {
+            "vw": 1440,
+            "vh": 900
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 1440,
+            "h": 804
+          },
+          "dpr": 1,
+          "tiles": 1,
+          "tilesComVideo": 1,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 480,
+            "h": 270,
+            "pctDaAreaDeVideo": 0.112,
+            "crop": 0
+          },
+          "menorTile": {
+            "menorLargura": 480,
+            "menorAltura": 270,
+            "doMenorPorArea": {
+              "nome": "Teste 1",
+              "w": 480,
+              "h": 270
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.112,
+            "imagemSobreMain": 0.112
+          },
+          "cropMedio": 0,
+          "piorCrop": 0,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 1",
+              "w": 480,
+              "h": 270,
+              "x": 480,
+              "y": 238,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0,
+              "imagem": 129600,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 1,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 56,
+            "botoes": [
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 72,
+                "h": 44,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 0,
+            "resolucoes": [],
+            "kbpsTotalRecebido": 0,
+            "fluxos": [],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": null
+          }
+        },
+        {
+          "N": 2,
+          "msAteVerTodos": 505,
+          "captura": "capturas/standalone-1440-n2.png",
+          "viewport": {
+            "vw": 1440,
+            "vh": 900
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 1440,
+            "h": 804
+          },
+          "dpr": 1,
+          "tiles": 2,
+          "tilesComVideo": 2,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 320,
+            "h": 180,
+            "pctDaAreaDeVideo": 0.05,
+            "crop": 0
+          },
+          "menorTile": {
+            "menorLargura": 320,
+            "menorAltura": 180,
+            "doMenorPorArea": {
+              "nome": "Teste 1",
+              "w": 320,
+              "h": 180
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.945,
+            "imagemSobreMain": 0.945
+          },
+          "cropMedio": 0.035,
+          "piorCrop": 0.071,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 2",
+              "w": 1408,
+              "h": 736,
+              "x": 16,
+              "y": 56,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.071,
+              "imagem": 1036288,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 1",
+              "w": 320,
+              "h": 180,
+              "x": 1100,
+              "y": 608,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0,
+              "imagem": 57600,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 1,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 56,
+            "botoes": [
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 72,
+                "h": 44,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 1,
+            "resolucoes": [
+              "1280x720@20"
+            ],
+            "kbpsTotalRecebido": 699,
+            "fluxos": [
+              {
+                "id": "IT01V2344749852",
+                "resolucao": "1280x720@20",
+                "w": 1280,
+                "h": 720,
+                "kbps": 699,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 2",
+                  "tileW": 1408,
+                  "tileH": 736,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.91
+              }
+            ],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": 0.91
+          }
+        },
+        {
+          "N": 4,
+          "msAteVerTodos": 503,
+          "captura": "capturas/standalone-1440-n4.png",
+          "viewport": {
+            "vw": 1440,
+            "vh": 900
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 1440,
+            "h": 804
+          },
+          "dpr": 1,
+          "tiles": 4,
+          "tilesComVideo": 4,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 700,
+            "h": 364,
+            "pctDaAreaDeVideo": 0.22,
+            "crop": 0.076
+          },
+          "menorTile": {
+            "menorLargura": 700,
+            "menorAltura": 364,
+            "doMenorPorArea": {
+              "nome": "Teste 2",
+              "w": 700,
+              "h": 364
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.88,
+            "imagemSobreMain": 0.88
+          },
+          "cropMedio": 0.076,
+          "piorCrop": 0.076,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 2",
+              "w": 700,
+              "h": 364,
+              "x": 16,
+              "y": 56,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.076,
+              "imagem": 254800,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 1",
+              "w": 700,
+              "h": 364,
+              "x": 724,
+              "y": 56,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.076,
+              "imagem": 254800,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 3",
+              "w": 700,
+              "h": 364,
+              "x": 16,
+              "y": 428,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.076,
+              "imagem": 254800,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 4",
+              "w": 700,
+              "h": 364,
+              "x": 724,
+              "y": 428,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.076,
+              "imagem": 254800,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 1,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 56,
+            "botoes": [
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 44,
+                "h": 44,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 72,
+                "h": 44,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 3,
+            "resolucoes": [
+              "640x360@20",
+              "640x360@20",
+              "640x360@20"
+            ],
+            "kbpsTotalRecebido": 1019,
+            "fluxos": [
+              {
+                "id": "IT01V1479437937",
+                "resolucao": "640x360@20",
+                "w": 640,
+                "h": 360,
+                "kbps": 331,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 4",
+                  "tileW": 700,
+                  "tileH": 364,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.91
+              },
+              {
+                "id": "IT01V2344749852",
+                "resolucao": "640x360@20",
+                "w": 640,
+                "h": 360,
+                "kbps": 345,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 2",
+                  "tileW": 700,
+                  "tileH": 364,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.91
+              },
+              {
+                "id": "IT01V270541418",
+                "resolucao": "640x360@20",
+                "w": 640,
+                "h": 360,
+                "kbps": 342,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 3",
+                  "tileW": 700,
+                  "tileH": 364,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.91
+              }
+            ],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": 0.91
+          }
+        }
+      ],
+      "tokenCalls": 1,
+      "chat": {
+        "painelVisivel": true,
+        "largura": 256
+      },
+      "hashLimpoNoIframe": true,
+      "urlsComToken": [],
+      "erros": [
+        "page close"
+      ],
+      "heartbeats": 1,
+      "heartbeat": {
+        "n": 1,
+        "primeiroAposTokenS": 30,
+        "intervalosS": [],
+        "permanenciaS": 30.1
+      }
+    },
+    {
+      "modo": "standalone",
+      "vp": 390,
+      "preview": "capturas/standalone-390-preview.png",
+      "previewMsLoad": 3196,
+      "msCliqueAteTile": 828,
+      "passos": [
+        {
+          "N": 1,
+          "msAteVerTodos": 1,
+          "captura": "capturas/standalone-390-n1.png",
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 390,
+            "h": 736
+          },
+          "dpr": 1,
+          "tiles": 1,
+          "tilesComVideo": 1,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 326,
+            "h": 183,
+            "pctDaAreaDeVideo": 0.208,
+            "crop": 0.002
+          },
+          "menorTile": {
+            "menorLargura": 326,
+            "menorAltura": 183,
+            "doMenorPorArea": {
+              "nome": "Teste 1",
+              "w": 326,
+              "h": 183
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.208,
+            "imagemSobreMain": 0.208
+          },
+          "cropMedio": 0.002,
+          "piorCrop": 0.002,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 1",
+              "w": 326,
+              "h": 183,
+              "x": 32,
+              "y": 238,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.002,
+              "imagem": 59658,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 3,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 68,
+            "botoes": [
+              {
+                "w": 55,
+                "h": 52,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 0,
+            "resolucoes": [],
+            "kbpsTotalRecebido": 0,
+            "fluxos": [],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": null
+          }
+        },
+        {
+          "N": 2,
+          "msAteVerTodos": 510,
+          "captura": "capturas/standalone-390-n2.png",
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 390,
+            "h": 736
+          },
+          "dpr": 1,
+          "tiles": 2,
+          "tilesComVideo": 2,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 140,
+            "h": 105,
+            "pctDaAreaDeVideo": 0.051,
+            "crop": 0.25
+          },
+          "menorTile": {
+            "menorLargura": 140,
+            "menorAltura": 105,
+            "doMenorPorArea": {
+              "nome": "Teste 1",
+              "w": 140,
+              "h": 105
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.302,
+            "imagemSobreMain": 0.302
+          },
+          "cropMedio": 0.126,
+          "piorCrop": 0.25,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 2",
+              "w": 358,
+              "h": 201,
+              "x": 16,
+              "y": 280,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.002,
+              "imagem": 71958,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 1",
+              "w": 140,
+              "h": 105,
+              "x": 230,
+              "y": 595,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.25,
+              "imagem": 14700,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 3,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 68,
+            "botoes": [
+              {
+                "w": 55,
+                "h": 52,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 1,
+            "resolucoes": [
+              "320x180@20"
+            ],
+            "kbpsTotalRecebido": 105,
+            "fluxos": [
+              {
+                "id": "IT01V3106818343",
+                "resolucao": "320x180@20",
+                "w": 320,
+                "h": 180,
+                "kbps": 105,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 2",
+                  "tileW": 358,
+                  "tileH": 201,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.89
+              }
+            ],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": 0.89
+          }
+        },
+        {
+          "N": 4,
+          "msAteVerTodos": 502,
+          "captura": "capturas/standalone-390-n4.png",
+          "viewport": {
+            "vw": 390,
+            "vh": 844
+          },
+          "main": {
+            "x": 0,
+            "y": 40,
+            "w": 390,
+            "h": 736
+          },
+          "dpr": 1,
+          "tiles": 4,
+          "tilesComVideo": 4,
+          "colunas": null,
+          "modoLayout": "grade",
+          "autoVisualizacao": {
+            "w": 140,
+            "h": 105,
+            "pctDaAreaDeVideo": 0.051,
+            "crop": 0.25
+          },
+          "menorTile": {
+            "menorLargura": 140,
+            "menorAltura": 105,
+            "doMenorPorArea": {
+              "nome": "Teste 1",
+              "w": 140,
+              "h": 105
+            }
+          },
+          "cobertura": {
+            "tilesSobreMain": 0.803,
+            "imagemSobreMain": 0.803
+          },
+          "cropMedio": 0.064,
+          "piorCrop": 0.25,
+          "tilesDetalhe": [
+            {
+              "nome": "Teste 2",
+              "w": 358,
+              "h": 201,
+              "x": 16,
+              "y": 71,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.002,
+              "imagem": 71958,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 3",
+              "w": 358,
+              "h": 201,
+              "x": 16,
+              "y": 280,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.002,
+              "imagem": 71958,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 4",
+              "w": 358,
+              "h": 201,
+              "x": 16,
+              "y": 489,
+              "local": false,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.002,
+              "imagem": 71958,
+              "naViewport": 1
+            },
+            {
+              "nome": "Teste 1",
+              "w": 140,
+              "h": 105,
+              "x": 230,
+              "y": 595,
+              "local": true,
+              "speaking": false,
+              "screen": false,
+              "videoOk": true,
+              "crop": 0.25,
+              "imagem": 14700,
+              "naViewport": 1
+            }
+          ],
+          "tela": null,
+          "carrosselTiles": 0,
+          "falando": 0,
+          "falandoNomes": [],
+          "controles": {
+            "total": 8,
+            "menorLado": 0,
+            "abaixoDe44": 3,
+            "semNomeAcessivel": 0,
+            "semNomeLista": [],
+            "soComTitle": 0,
+            "comAriaPressed": 5,
+            "transbordaHorizontal": false,
+            "altura": 68,
+            "botoes": [
+              {
+                "w": 55,
+                "h": 52,
+                "nome": "Microfone",
+                "pressed": "true"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Câmera",
+                "pressed": "true"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Compartilhar tela",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Chat",
+                "pressed": "false"
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Códice",
+                "pressed": null
+              },
+              {
+                "w": 0,
+                "h": 0,
+                "nome": "Configurações",
+                "pressed": null
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Mais",
+                "pressed": "false"
+              },
+              {
+                "w": 52,
+                "h": 52,
+                "nome": "Sair",
+                "pressed": null
+              }
+            ]
+          },
+          "rolagemHorizontal": false,
+          "promptVisivel": true,
+          "reconectandoVisivel": false,
+          "travessaoVisivel": false,
+          "fundoBody": "rgb(0, 0, 0)",
+          "fonteBody": "Inter, \"Inter Fallback\", ui-sans-serif, system-ui, sans-seri",
+          "emIframe": false,
+          "stats": {
+            "fluxosDeVideoRecebidos": 3,
+            "resolucoes": [
+              "320x180@20",
+              "320x180@20",
+              "320x180@20"
+            ],
+            "kbpsTotalRecebido": 353,
+            "fluxos": [
+              {
+                "id": "IT01V187619652",
+                "resolucao": "320x180@20",
+                "w": 320,
+                "h": 180,
+                "kbps": 138,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 3",
+                  "tileW": 358,
+                  "tileH": 201,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.89
+              },
+              {
+                "id": "IT01V3106818343",
+                "resolucao": "320x180@20",
+                "w": 320,
+                "h": 180,
+                "kbps": 109,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 2",
+                  "tileW": 358,
+                  "tileH": 201,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.89
+              },
+              {
+                "id": "IT01V3793601266",
+                "resolucao": "320x180@20",
+                "w": 320,
+                "h": 180,
+                "kbps": 107,
+                "perdidos": 0,
+                "tile": {
+                  "nome": "Teste 4",
+                  "tileW": 358,
+                  "tileH": 201,
+                  "naViewport": true,
+                  "tela": false
+                },
+                "razaoLargura": 0.89
+              }
+            ],
+            "semTile": 0,
+            "foraDaVistaComBytes": 0,
+            "maiorRazaoLargura": 0.89
+          }
+        }
+      ],
+      "tokenCalls": 1,
+      "chat": {
+        "painelVisivel": true,
+        "largura": 390
+      },
+      "hashLimpoNoIframe": true,
+      "urlsComToken": [],
+      "erros": [
+        "page close"
+      ],
+      "heartbeats": 0,
+      "heartbeat": {
+        "n": 0,
+        "primeiroAposTokenS": null,
+        "intervalosS": [],
+        "permanenciaS": 29.5
+      }
+    }
+  ]
+}

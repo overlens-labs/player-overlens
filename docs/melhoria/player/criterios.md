@@ -1,6 +1,6 @@
 # Critérios: player de vídeo das Salas de Estudos
 
-Status: em vigor (2026-11-27), veto do Matheus aberto
+Status: em vigor (2026-11-27); D1 decidida pelo Matheus em 27/11 (LAY-01 com régua nova); D2 e D3 com veto aberto
 Refutação da rodada 0 aplicada em 27/11/2026 (ver `refutacao-r0.md`). Lições em `caderno.md`.
 Escopo: o Player (`player-overlens`, branch `melhoria/player-r1` a partir de `melhoria/entrada-saida-sala`, não publicado). Consumidor: iframe nas Salas da area-secreta (`area-secreta-vila/src/components/study-group/player-embed.tsx`) e uso solo em `/s/[sessionId]`.
 Evidência de base: `medicao-r0/medicao.json` e `medicao-r0/capturas/` (harness `scripts/harness/medir-player.mjs`), `benchmark.md`, código com `arquivo:linha`.
@@ -35,7 +35,7 @@ Fonte da verdade: `CLAUDE.md` da raiz (marca), `docs/melhoria/entrada-saida-2026
 
 ## Decisões padrão (adotadas para não travar a rodada; veto do Matheus aberto)
 
-**D1. Sozinho e a dois (vale para LAY-01).** Como o Meet: a própria imagem vira uma janela **flutuante pequena** no canto inferior direito da área de vídeo (até 240 px de largura em 1440, até 112 px em 390), **recolhível** a um botão (preferência lembrada no dispositivo, leitura e escrita em `try/catch`, padrão "aberta" se o armazenamento falhar). Sozinho, a área principal mostra um **estado de espera útil**: frase curta de que a sala está pronta e só você está nela, o prompt-âncora em destaque e quais outras salas têm gente agora (dado que o Player já busca em `/counts`). "Próximo encontro" entra só se houver fonte barata (o Player não tem a agenda hoje; não conta para a nota). Com 2 pessoas, a outra ocupa a área e você segue flutuante; a partir de 3, a autovisualização entra na grade. Câmera desligada: a janela flutuante mostra a inicial ou a silhueta pequena, nunca um tile cheio.
+**D1. Sozinho e a dois (vale para LAY-01). Decidida pelo Matheus em 27/11/2026** (achou 3% "radical" e aprovou o meio-termo; substitui os 240 px / 112 px / 8% da versão anterior). **Sozinho:** a própria imagem é um **cartão de ~480 px de largura em 1440 (12 a 15% da área de vídeo)** e de **~35% da altura da área de vídeo em 390**, acima do estado de espera. **Com 2 ou mais:** janela **flutuante** no canto inferior direito, **~320 px de largura em 1440 e ~140 px em 390**. Nos dois casos **recolhível** a um botão (preferência lembrada no dispositivo, leitura e escrita em `try/catch`, padrão "aberta" se o armazenamento falhar). Sozinho, a área principal mostra um **estado de espera útil**: frase curta de que a sala está pronta e só você está nela, o prompt-âncora em destaque e quais outras salas têm gente agora (dado que o Player já busca em `/counts`). "Próximo encontro" entra só se houver fonte barata (o Player não tem a agenda hoje; não conta para a nota). Com 2 pessoas, a outra ocupa a área e você segue flutuante; a partir de 3, a autovisualização entra na grade. Câmera desligada: a janela flutuante mostra a inicial ou a silhueta pequena, nunca um tile cheio.
 
 **D2. Celular em pé (vale para CEL-01 e LAY-02 em 390).** Uma coluna de tiles 16:9 (recorte controlado), até 3 outras pessoas por tela com **rolagem vertical** em vez de setas de página, autovisualização flutuante pequena (D1). Barra com 4 alvos principais de pelo menos 44 x 44 px (microfone, câmera, chat, Sair) e o resto (compartilhar, Códice, ajustes) num botão "Mais". Chat como folha que cobre a área de vídeo, com fechar ao alcance do polegar. Compartilhar tela continua sumindo onde não há `getDisplayMedia`.
 
@@ -71,9 +71,9 @@ Fontes de vídeo do harness são 16:9 (câmera falsa do Chromium). Celular real 
 
 ### Layout e foco
 
-**PLAYER-LAY-01. Sozinho e a dois, a própria imagem é pequena e a espera é útil (D1).** Com N=1 e N=2, a autovisualização é flutuante: no máximo 240 px de largura em 1440 e 112 px em 390, ocupando no máximo 8% da área de vídeo; recolhe a um botão e a escolha volta depois de recarregar; com N=1 há a mensagem de espera, o prompt-âncora e as outras salas com gente; com N=3 a autovisualização entra na grade.
+**PLAYER-LAY-01. Sozinho e a dois, a própria imagem tem o tamanho da decisão D1 e a espera é útil.** Régua de 27/11/2026 (decisão do Matheus, ver `revisao-r1.md`): com N=1, cartão de ~480 px de largura em 1440 ocupando 12 a 15% da área de vídeo, e ~35% da altura da área de vídeo em 390 (tolerância de 3 pontos percentuais); com N=2, janela flutuante de ~320 px em 1440 e ~140 px em 390 (tolerância de 10%); recolhe a um botão e a escolha volta depois de recarregar; com N=1 há a mensagem de espera, o prompt-âncora e as outras salas com gente; com N=3 a autovisualização entra na grade em 1440 (em 390 segue flutuante, D2). Versão anterior (240 px, 112 px, 8%) aposentada.
 - Como medir: harness `--ns=1,2,3 --vps=1440,390 --modos=standalone,standalone-camoff,embed` (embed só depois do conserto do host com viewport, ver caderno); ler `autoVisualizacao.w` e `pctDaAreaDeVideo`; na captura `*-n1.png`, a mensagem e a lista de salas; clicar recolher, recarregar, conferir que voltou recolhida.
-- 10: todos os limites nas duas câmeras e nos dois viewports, mensagem e salas presentes, recolher persiste, N=3 em grade. 5 ou menos: `pctDaAreaDeVideo` ≥ 0,5 com N=1.
+- 10: todas as faixas nas duas câmeras e nos dois viewports, mensagem e salas presentes, recolher persiste depois de recarregar, N=3 em grade. 5 ou menos: `pctDaAreaDeVideo` ≥ 0,5 com N=1, ou a própria imagem cobrindo a pessoa com quem se fala com N=2.
 - Base r0: 0,895 em 1440, 0,81 em 390 (N=1); 0,445 com N=2 em 1440; sem mensagem, sem recolher. **Nota 1.**
 
 **PLAYER-LAY-02. Recorte controlado e tile legível da grade (N ≥ 3).** Com N de 3 a 8, nenhum tile de câmera perde mais de 15% da imagem por `object-fit: cover` (média ≤ 10%), nenhum tile tem largura abaixo de 160 px ou altura abaixo de 90 px, e a soma da área dos tiles cobre pelo menos 60% da área de vídeo (impede passar trocando por `contain` com faixas pretas ou encolhendo tudo). Em 390, vale a coluna 16:9 de D2.
@@ -179,7 +179,7 @@ Nenhum critério com 9 ou mais (0 de 14).
 
 ## Tetos estruturais (sem decisão do Matheus, não passa de)
 
-- **LAY-01, CEL-01**: andam sob D1 e D2. Se o Matheus vetar, a nota volta a ter teto 6 até ele escolher outro desenho.
+- **LAY-01**: D1 decidida (27/11). **CEL-01**: anda sob D2; se o Matheus vetar, teto 6 até ele escolher outro desenho.
 - **LAY-03 / J9 (condutor)**: papel de quem conduz é produto novo (permissão, interface). Sem decisão, o teto é o destaque por voz mais pino local; o critério não cobra condutor.
 - **SEG-01**: sem membro de teste com tier `evento*` e `conteudo` e sem sessão de teste, o teste com sessão real não roda; teto 8 (código revisado e mock).
 - **ES-02 (presença fantasma)**, **SEG-02 (corpo do 500 real)**: idem, dependem da sessão de teste.

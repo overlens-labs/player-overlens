@@ -55,3 +55,7 @@
 ## Placar de base após a refutação
 
 LAY-01 1, LAY-02 3, LAY-03 0, LAY-04 0, ES-01 4, ES-02 8, CTL-01 2, MID-01 3, CEL-01 3, CEL-02 3, MARCA-01 4, SEG-01 4, SEG-02 5, ROB-01 0. Zero de 14 com 9 ou mais.
+
+## Mudança de régua depois da rodada 1 (27/11/2026)
+
+**LAY-01 / D1, decisão do Matheus.** A versão "flutuante de até 240 px, 112 px em 390, até 8% da área" foi achada radical (no código chegou a 3% com N=2). Ele aprovou o meio-termo: sozinho, cartão de ~480 px em 1440 (12 a 15% da área de vídeo) e ~35% da altura em 390; com 2 ou mais, flutuante de ~320 px em 1440 e ~140 px em 390; recolhível. `criterios.md` (D1 e LAY-01) reescrito; re-pontuação em `revisao-r1.md`.
