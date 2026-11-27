@@ -3,6 +3,7 @@ import { createClient, createClientWithJwt } from '@/lib/supabase/server'
 import { joinRoom, type JoinResult } from '@/lib/presence'
 import { ensureRoom } from '@/lib/livekit/rooms'
 import { mintJoinToken } from '@/lib/livekit/tokens'
+import { decideRoomAccess } from '@/lib/access'
 
 export async function POST(
   req: NextRequest,
@@ -22,19 +23,21 @@ export async function POST(
   const { data: { user } } = await supabase.auth.getUser(bearerJwt ?? undefined)
   if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
 
-  // Membro ativo
+  // Membro: achado por e-mail (members.id NÃO é auth.users.id).
+  // Matriz igual à da area-secreta: status com acesso E tier da comunidade
+  // (nega 'evento*' e 'conteudo'; cookies são compartilhados entre subdomínios,
+  // então o middleware de lá não protege esta rota).
   const { data: member } = await supabase
     .from('members')
-    .select('name, status')
+    .select('name, status, access_tier')
     .eq('email', user.email!)
-    .single()
+    .maybeSingle()
 
-  // Mesmo whitelist do gate da area-secreta (src/lib/access-status.ts):
-  // inadimplente e carência entram no portal, então entram nas salas também.
-  const ACTIVE_STATUSES = ['ativo', 'inadimplente', 'carencia']
-  if (!member || !ACTIVE_STATUSES.includes(member.status)) {
-    return NextResponse.json({ error: 'Acesso negado' }, { status: 403 })
+  const access = decideRoomAccess(member)
+  if (!access.ok) {
+    return NextResponse.json({ error: access.error, reason: access.reason }, { status: access.status })
   }
+  if (!member) return NextResponse.json({ error: 'Acesso negado', reason: 'status' }, { status: 403 })
 
   // Sessão
   const { data: session } = await supabase

@@ -275,21 +275,35 @@ export function RoomStage({
   // consiga recriar a presença se ela tiver sido fechada por engano (cron, corrida,
   // cliente antigo): quem bate o coração está na chamada, ponto.
   useEffect(() => {
-    heartbeatRef.current = setInterval(async () => {
-      await fetch(`/api/sessions/${sessionId}/heartbeat`, {
+    let lastBeat = Date.now()
+    const beat = () => {
+      lastBeat = Date.now()
+      fetch(`/api/sessions/${sessionId}/heartbeat`, {
         method: 'POST',
         headers: { 'X-Player-Client': '1', 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({ roomId: room.id }),
       }).catch(() => {})
-    }, 30_000)
+    }
+    heartbeatRef.current = setInterval(beat, 30_000)
+
+    // Aba oculta NÃO é saída. Mas o navegador estrangula timers em aba oculta
+    // (Chrome e Safari chegam a 1 disparo por minuto); medido por tempo, ao
+    // voltar a ficar visível batemos na hora se o último passou de 30 s.
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && heartbeatRef.current && Date.now() - lastBeat >= 30_000) beat()
+    }
+    document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       if (heartbeatRef.current) clearInterval(heartbeatRef.current)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [sessionId, room.id, authHeaders])
 
-  // Saída na unload — sendBeacon não aceita headers, usa ?at= no query.
-  // pagehide é MAIS confiável que beforeunload (Safari/iOS + iframes).
+  // Saída no descarregamento. O JWT nunca vai na URL: com Bearer usa fetch
+  // keepalive + header Authorization; sem Bearer (cookie) usa sendBeacon sem token.
+  // Só pagehide (cobre Safari/iOS e iframes); beforeunload pode ser cancelado e
+  // disparava uma segunda saída. Um aviso por descarregamento (flag sent).
   //
   // NÃO escutar visibilitychange. Aba oculta não é saída: trocar de aba, abrir o
   // WhatsApp ou cobrir a janela do Chrome (Windows trata janela coberta como oculta)
@@ -299,17 +313,30 @@ export function RoomStage({
   // em mobile é coberta pelo heartbeat de 30s + cron que fecha presenças sem
   // heartbeat há 2 min.
   useEffect(() => {
-    const sendLeaveBeacon = () => {
-      const url = bearerToken
-        ? `/api/sessions/${sessionId}/leave?at=${encodeURIComponent(bearerToken)}`
-        : `/api/sessions/${sessionId}/leave`
-      navigator.sendBeacon(url, JSON.stringify({ roomId: room.id }))
+    let sent = false
+    const sendLeave = () => {
+      if (sent) return
+      sent = true
+      const url = `/api/sessions/${sessionId}/leave`
+      const payload = JSON.stringify({ roomId: room.id })
+      if (bearerToken) {
+        fetch(url, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'X-Player-Client': '1', 'Content-Type': 'application/json', Authorization: `Bearer ${bearerToken}` },
+          body: payload,
+        }).catch(() => {})
+      } else {
+        navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain' }))
+      }
     }
-    window.addEventListener('pagehide', sendLeaveBeacon)
-    window.addEventListener('beforeunload', sendLeaveBeacon)
+    // Página restaurada do bfcache: volta a valer uma nova saída (o heartbeat recria a presença).
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) sent = false }
+    window.addEventListener('pagehide', sendLeave)
+    window.addEventListener('pageshow', onShow)
     return () => {
-      window.removeEventListener('pagehide', sendLeaveBeacon)
-      window.removeEventListener('beforeunload', sendLeaveBeacon)
+      window.removeEventListener('pagehide', sendLeave)
+      window.removeEventListener('pageshow', onShow)
     }
   }, [sessionId, room.id, bearerToken])
 

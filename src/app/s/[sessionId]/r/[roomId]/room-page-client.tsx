@@ -149,6 +149,7 @@ function RoomPageInner({ sessionId, roomId }: Props) {
       if (reason === 'full') setErrorMsg('Esta sala está cheia. Escolha outra.')
       else if (res.status === 409 && reason === 'not_yet_open') setErrorMsg('O encontro ainda não abriu.')
       else if (res.status === 410) setErrorMsg('Este encontro foi encerrado.')
+      else if (res.status === 403 && reason === 'tier') setErrorMsg(body.error ?? 'As Salas de Estudos são da comunidade Vanguarda. O seu acesso não inclui este espaço.')
       else if (res.status === 401) setErrorMsg('Faça login na área secreta para acessar.')
       else setErrorMsg(`Algo deu errado. (${res.status}: ${body.error ?? 'erro desconhecido'})`)
 

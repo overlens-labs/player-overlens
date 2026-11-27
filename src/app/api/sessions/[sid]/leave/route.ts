@@ -8,12 +8,20 @@ export async function POST(
 ) {
   const { sid: sessionId } = await params
 
-  // Auth — aceita cookie OU Bearer (iframe cross-domain)
-  // Também aceita ?at=... como fallback para sendBeacon (que não envia headers custom)
-  const url = new URL(req.url)
-  const queryToken = url.searchParams.get('at')
+  // Auth — cookie OU Bearer (iframe cross-domain). O JWT nunca vem na URL (ia para
+  // o log de acesso). Descarregamento com sendBeacon manda o token no CORPO
+  // ({ roomId, at }); com Bearer o cliente usa fetch keepalive com header.
   const headerToken = req.headers.get('Authorization')?.replace('Bearer ', '') ?? null
-  const bearerJwt = headerToken ?? queryToken
+  let bodyToken: string | null = null
+  if (!headerToken) {
+    try {
+      const body = JSON.parse(await req.text())
+      if (body && typeof body.at === 'string') bodyToken = body.at
+    } catch {
+      // sem corpo legível: cai no cookie
+    }
+  }
+  const bearerJwt = headerToken ?? bodyToken
 
   const supabase = bearerJwt ? createClientWithJwt(bearerJwt) : await createClient()
   const { data: { user } } = await supabase.auth.getUser(bearerJwt ?? undefined)
