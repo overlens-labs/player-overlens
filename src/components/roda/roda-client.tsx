@@ -10,7 +10,7 @@ import { AudioPresets, ConnectionState, RoomEvent, Track, VideoPresets } from 'l
 import type { RoomOptions } from 'livekit-client'
 import { Minimize2, MonitorPlay } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { ehCorredor, fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
+import { ehCorredor, escopoDaCena, fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
 import { RodaFaixa, type PessoaFaixa } from './roda-faixa'
 
 const LiveKitRoom = dynamic(() => import('@livekit/components-react').then(m => m.LiveKitRoom), { ssr: false })
@@ -31,8 +31,8 @@ const OPCOES: RoomOptions = {
 interface Rep { conectada: boolean; ouvindo: boolean; mic: boolean; cam: boolean }
 
 /** Dentro da sala LiveKit: junta quem está conectado com a lista do Mundo e fala com o Mundo (falando, cadeado, estado). */
-function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoTela, aoAlternarTranca, aoSair, aoPalco, aviso, pendTranca }: {
-  titulo?: string; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
+function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoTela, aoAlternarTranca, aoSair, aoPalco, aviso, pendTranca, telaPermitida }: {
+  titulo?: string; telaPermitida: boolean; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
   aoRep: (r: Rep) => void; aoFalando: (uids: string[]) => void; aoTranca: (v: boolean) => void
   aoMic: () => void; aoCam: () => void; aoTela: () => void; aoAlternarTranca: () => void; aoSair: () => void
   aoPalco: (t: { ativa: boolean; por: string | null; expandida: boolean }) => void
@@ -56,7 +56,8 @@ function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTran
   useEffect(() => { setRecolhido(false) }, [telaPor])
   useEffect(() => { aoPalco({ ativa: telaAtiva, por: telaAtiva ? telaPor : null, expandida: palco }) }, [telaAtiva, telaPor, palco, aoPalco])
   useEffect(() => () => aoPalco({ ativa: false, por: null, expandida: false }), [aoPalco])
-  const podeTela = typeof navigator !== 'undefined' && typeof (navigator.mediaDevices as { getDisplayMedia?: unknown } | undefined)?.getDisplayMedia === 'function'
+  // O token só libera tela nas salas da Sede; fora delas o botão nem aparece.
+  const podeTela = telaPermitida && typeof navigator !== 'undefined' && typeof (navigator.mediaDevices as { getDisplayMedia?: unknown } | undefined)?.getDisplayMedia === 'function'
   const fotos = useMemo(() => new Map(info.map(i => [i.uid, i])), [info])
 
   useEffect(() => { aoRep({ conectada, ouvindo: conectada && canPlayAudio, mic: isMicrophoneEnabled, cam: isCameraEnabled }) }, [conectada, canPlayAudio, isMicrophoneEnabled, isCameraEnabled, aoRep])
@@ -245,7 +246,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
         <LiveKitRoom serverUrl={cx.wsUrl} token={cx.token} connect audio={prefer.mic} video={prefer.cam} options={OPCOES}
           onDisconnected={() => { if (!encerrando.current) fechar('idle') }}
           onMediaDeviceFailure={() => setAviso('Não foi possível usar o microfone ou a câmera.')}>
-          <RodaConectada titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
+          <RodaConectada telaPermitida={escopoDaCena(cena) !== 'nenhum'} titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
             aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoTela={() => { ligarOuDesligar.current.tela() }} aoPalco={aoPalco} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
           <Alternadores refs={ligarOuDesligar} />
         </LiveKitRoom>
