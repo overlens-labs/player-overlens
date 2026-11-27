@@ -7,6 +7,7 @@ import { RoomStage } from '@/components/call/room-stage'
 import { createClient } from '@/lib/supabase/client'
 import type { RoomCount } from '@/lib/realtime'
 import { getDevicePrefs } from '@/lib/device-prefs'
+import { copy } from '@/lib/copy'
 
 interface TokenResponse {
   token: string
@@ -150,8 +151,13 @@ function RoomPageInner({ sessionId, roomId }: Props) {
       else if (res.status === 409 && reason === 'not_yet_open') setErrorMsg('O encontro ainda não abriu.')
       else if (res.status === 410) setErrorMsg('Este encontro foi encerrado.')
       else if (res.status === 403 && reason === 'tier') setErrorMsg(body.error ?? 'As Salas de Estudos são da comunidade Vanguarda. O seu acesso não inclui este espaço.')
-      else if (res.status === 401) setErrorMsg('Faça login na área secreta para acessar.')
-      else setErrorMsg(`Algo deu errado. (${res.status}: ${body.error ?? 'erro desconhecido'})`)
+      else if (res.status === 401) setErrorMsg(copy.errors.loginRequired)
+      else if (res.status === 403) setErrorMsg(copy.errors.noAccess)
+      else {
+        // O detalhe técnico fica no console; a tela mostra só a mensagem funcional.
+        console.warn('[player] token indisponível', res.status, body.error)
+        setErrorMsg(copy.errors.generic)
+      }
 
       setPhase('error')
       return null
@@ -171,7 +177,7 @@ function RoomPageInner({ sessionId, roomId }: Props) {
       setTokenData(data)
       setPhase('incall')
     } catch {
-      setErrorMsg('Erro de conexão. Tente novamente.')
+      setErrorMsg(copy.errors.connection)
       setPhase('error')
     }
   }
@@ -191,7 +197,7 @@ function RoomPageInner({ sessionId, roomId }: Props) {
       setTokenData(data)
       setPhase('incall')
     }).catch(() => {
-      setErrorMsg('Erro de conexão. Tente novamente.')
+      setErrorMsg(copy.errors.connection)
       setPhase('error')
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -219,13 +225,13 @@ function RoomPageInner({ sessionId, roomId }: Props) {
   if (phase === 'error') {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="text-center max-w-sm">
-          <p className="text-[var(--text-muted)] text-sm mb-6">{errorMsg}</p>
+        <div className="text-center max-w-sm" role="alert">
+          <p className="text-[var(--text-primary)] text-sm mb-6">{errorMsg}</p>
           <button
             onClick={() => handleBack(router, sessionId)}
-            className="text-sm text-[var(--brand-amber)] hover:underline cursor-pointer"
+            className="min-h-11 px-4 text-sm text-[var(--brand-amber)] hover:underline cursor-pointer"
           >
-            ← Voltar para o mapa
+            Voltar para o mapa
           </button>
         </div>
       </div>

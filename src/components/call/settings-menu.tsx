@@ -39,9 +39,21 @@ async function applyEchoMode(room: Room, mode: EchoMode) {
   )
 }
 
-export function SettingsMenu() {
+interface SettingsMenuProps {
+  /** Controle externo: no celular o painel abre pelo menu "Mais". */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function SettingsMenu({ open: openProp, onOpenChange }: SettingsMenuProps = {}) {
   const room = useMaybeRoomContext()
-  const [open, setOpen] = useState(false)
+  const [openState, setOpenState] = useState(false)
+  const open = openProp ?? openState
+  const setOpen = (v: boolean | ((prev: boolean) => boolean)) => {
+    const next = typeof v === 'function' ? v(open) : v
+    setOpenState(next)
+    onOpenChange?.(next)
+  }
   const [cameras, setCameras] = useState<DeviceOption[]>([])
   const [mics, setMics] = useState<DeviceOption[]>([])
   const [speakers, setSpeakers] = useState<DeviceOption[]>([])
@@ -117,13 +129,19 @@ export function SettingsMenu() {
   // Fecha ao clicar fora
   useEffect(() => {
     if (!open) return
-    const onClick = (e: MouseEvent) => {
+    const onClick = (e: PointerEvent) => {
       if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onOpenChange ? onOpenChange(false) : setOpenState(false) }
+    document.addEventListener('pointerdown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   async function handleCamChange(deviceId: string) {
@@ -181,12 +199,15 @@ export function SettingsMenu() {
   }
 
   return (
-    <div className="relative" ref={panelRef}>
+    <div className="contents sm:block sm:relative" ref={panelRef}>
       <button
+        type="button"
         onClick={() => setOpen(v => !v)}
         title="Configurações"
+        aria-label="Configurações"
+        aria-expanded={open}
         className={`
-          w-10 h-10 rounded-full flex items-center justify-center
+          hidden sm:flex w-11 h-11 rounded-full items-center justify-center
           border transition-all duration-150 cursor-pointer
           ${open
             ? 'bg-[var(--surface-2)] border-zinc-600 text-[var(--text-primary)]'
@@ -200,7 +221,7 @@ export function SettingsMenu() {
 
       {open && (
         <div
-          className="absolute bottom-12 right-0 z-50 w-80 rounded-xl border border-zinc-800 bg-[var(--surface-1)] shadow-xl p-4 space-y-4"
+          className="fixed inset-x-3 bottom-[80px] z-50 max-h-[70vh] overflow-y-auto rounded-xl border border-zinc-800 bg-[var(--surface-1)] shadow-xl p-4 space-y-4 sm:absolute sm:inset-x-auto sm:bottom-12 sm:right-0 sm:w-80 sm:max-h-none sm:overflow-visible"
           role="dialog"
           aria-label="Configurações"
         >
@@ -209,8 +230,10 @@ export function SettingsMenu() {
               Configurações
             </h3>
             <button
+              type="button"
               onClick={() => setOpen(false)}
-              className="text-[var(--text-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
+              aria-label="Fechar configurações"
+              className="flex h-11 w-11 -m-3 items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -266,9 +289,9 @@ export function SettingsMenu() {
               disabled={echoBusy || !room}
               className="w-full rounded-lg border border-zinc-800 bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--text-primary)] focus:border-zinc-600 focus:outline-none cursor-pointer disabled:opacity-50"
             >
-              <option value="off">Desligado (padrão — use fones)</option>
-              <option value="light">Leve — equilíbrio eco e performance</option>
-              <option value="high">Alto — pode pesar em máquinas lentas</option>
+              <option value="off">Desligado (padrão, use fones)</option>
+              <option value="light">Leve: equilíbrio entre eco e desempenho</option>
+              <option value="high">Alto: pode pesar em máquinas lentas</option>
             </select>
             <p className="text-[10px] text-[var(--text-subtle)] leading-snug">
               Com fones, deixe Desligado. Com caixinha de som, experimente Leve.

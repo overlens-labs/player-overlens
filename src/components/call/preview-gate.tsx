@@ -217,9 +217,11 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
               }
             }}
             disabled={!camAvailable}
-            title={camOn ? 'Desligar câmera' : 'Ligar câmera'}
+            title={camOn ? copy.inCall.camOff : copy.inCall.camOn}
+            aria-label={copy.inCall.controls.cam}
+            aria-pressed={camOn}
             className={`
-              w-10 h-10 rounded-full flex items-center justify-center
+              w-11 h-11 rounded-full flex items-center justify-center
               border transition-colors duration-150
               ${camOn
                 ? 'bg-[var(--surface-2)] border-zinc-600 text-[var(--text-primary)]'
@@ -233,9 +235,11 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
 
           <button
             onClick={() => setMicOn(v => { const next = !v; setDevicePref('micOn', String(next)); return next })}
-            title={micOn ? 'Silenciar' : 'Ativar microfone'}
+            title={micOn ? copy.inCall.mute : copy.inCall.unmute}
+            aria-label={copy.inCall.controls.mic}
+            aria-pressed={micOn}
             className={`
-              w-10 h-10 rounded-full flex items-center justify-center
+              w-11 h-11 rounded-full flex items-center justify-center
               border transition-colors duration-150 cursor-pointer
               ${micOn
                 ? 'bg-[var(--surface-2)] border-zinc-600 text-[var(--text-primary)]'
@@ -274,7 +278,8 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
             <button
               type="button"
               onClick={() => setShowHeadphoneWarn(false)}
-              className="shrink-0 text-[var(--text-subtle)] hover:text-[var(--text-muted)] cursor-pointer"
+              aria-label="Fechar aviso"
+              className="shrink-0 flex h-11 w-11 -m-3 items-center justify-center text-[var(--text-subtle)] hover:text-[var(--text-muted)] cursor-pointer"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5">
                 <path d="M18 6L6 18M6 6l12 12" />
@@ -285,7 +290,7 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
 
         {/* CTAs */}
         <div className="flex gap-3">
-          <Button variant="ghost" size="md" onClick={onBack} className="flex-1">
+          <Button variant="ghost" size="md" onClick={onBack} className="flex-1 min-h-11">
             {copy.previewGate.back}
           </Button>
           <Button
@@ -293,9 +298,9 @@ export function PreviewGate({ roomName, anchorPrompt, onEnter, onBack, isEnterin
             size="md"
             onClick={handleEnter}
             disabled={isEntering}
-            className="flex-2 flex-1"
+            className="flex-2 flex-1 min-h-11"
           >
-            {isEntering ? 'Entrando…' : copy.previewGate.enter}
+            {isEntering ? copy.previewGate.entering : copy.previewGate.enter}
           </Button>
         </div>
       </div>

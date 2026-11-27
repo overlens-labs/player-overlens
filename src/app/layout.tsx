@@ -19,7 +19,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Player — Overlens Vanguarda",
+  title: "Player · Overlens Vanguarda",
   description: "Encontros com salas múltiplas. Atravesse quando sentir que é hora.",
   robots: "noindex, nofollow",
 };

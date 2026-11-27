@@ -1,0 +1,395 @@
+{
+  "390": {
+    "vp": 390,
+    "preview": {
+      "btns": [
+        {
+          "nome": "Câmera",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Microfone",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Fechar aviso",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Voltar",
+          "w": 126,
+          "h": 36,
+          "pressed": null
+        },
+        {
+          "nome": "Entrar na sala",
+          "w": 220,
+          "h": 36,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "sozinho": {
+      "btns": [
+        {
+          "nome": "← Mapa",
+          "w": 48,
+          "h": 16,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "Recolher minha imagem",
+          "w": 28,
+          "h": 28,
+          "pressed": null
+        },
+        {
+          "nome": "Microfone",
+          "w": 55,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Câmera",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Chat",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Mais",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Sair",
+          "w": 52,
+          "h": 52,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "dois": {
+      "btns": [
+        {
+          "nome": "← Mapa",
+          "w": 48,
+          "h": 16,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "Recolher minha imagem",
+          "w": 28,
+          "h": 28,
+          "pressed": null
+        },
+        {
+          "nome": "Microfone",
+          "w": 55,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Câmera",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Chat",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Mais",
+          "w": 52,
+          "h": 52,
+          "pressed": "false"
+        },
+        {
+          "nome": "Sair",
+          "w": 52,
+          "h": 52,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "naoLidasSelo": "1 | 1 mensagem não lida",
+    "chat": {
+      "visivel": true,
+      "w": 390,
+      "h": 736,
+      "cobreMain": true,
+      "texto": "Teste 2\nOi, tudo bem?",
+      "pressed": "true",
+      "selo": false
+    },
+    "chatFechou": true,
+    "mais": [
+      {
+        "t": "Compartilhar tela",
+        "h": 48
+      },
+      {
+        "t": "Códice",
+        "h": 48
+      },
+      {
+        "t": "Configurações",
+        "h": 48
+      }
+    ],
+    "ajustesAbre": {
+      "x": 12,
+      "w": 366,
+      "bottom": 764
+    },
+    "micPressed": {
+      "antes": "false",
+      "depois": "true"
+    },
+    "erros": []
+  },
+  "1440": {
+    "vp": 1440,
+    "preview": {
+      "btns": [
+        {
+          "nome": "Câmera",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Microfone",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Fechar aviso",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Voltar",
+          "w": 156,
+          "h": 36,
+          "pressed": null
+        },
+        {
+          "nome": "Entrar na sala",
+          "w": 280,
+          "h": 36,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "sozinho": {
+      "btns": [
+        {
+          "nome": "← Mapa",
+          "w": 48,
+          "h": 16,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "Recolher minha imagem",
+          "w": 28,
+          "h": 28,
+          "pressed": null
+        },
+        {
+          "nome": "Microfone",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Câmera",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Compartilhar tela",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Chat",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Códice",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Configurações",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Sair",
+          "w": 72,
+          "h": 44,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "dois": {
+      "btns": [
+        {
+          "nome": "← Mapa",
+          "w": 48,
+          "h": 16,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "",
+          "w": 24,
+          "h": 24,
+          "pressed": null
+        },
+        {
+          "nome": "Recolher minha imagem",
+          "w": 28,
+          "h": 28,
+          "pressed": null
+        },
+        {
+          "nome": "Microfone",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Câmera",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Compartilhar tela",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Chat",
+          "w": 44,
+          "h": 44,
+          "pressed": "false"
+        },
+        {
+          "nome": "Códice",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Configurações",
+          "w": 44,
+          "h": 44,
+          "pressed": null
+        },
+        {
+          "nome": "Sair",
+          "w": 72,
+          "h": 44,
+          "pressed": null
+        }
+      ],
+      "scrollX": false,
+      "bg": "rgb(0, 0, 0)",
+      "title": "Player · Overlens Vanguarda"
+    },
+    "naoLidasSelo": "1 | 1 mensagem não lida",
+    "chat": {
+      "visivel": true,
+      "w": 256,
+      "h": 804,
+      "cobreMain": false,
+      "texto": "Teste 2\nOi, tudo bem?",
+      "pressed": "true",
+      "selo": false
+    },
+    "chatFechou": true,
+    "micPressed": {
+      "antes": "false",
+      "depois": "true"
+    },
+    "reconexao": {
+      "avisoMs": 14920,
+      "aviso": "A conexão caiu. Tentando de novo…",
+      "roleStatus": true
+    },
+    "erros": []
+  },
+  "erro500": "Algo deu errado. Tente novamente.\n\nVoltar para o mapa"
+}

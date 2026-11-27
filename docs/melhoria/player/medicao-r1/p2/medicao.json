@@ -1,0 +1,27 @@
+{
+  "run": "5992be",
+  "quando": "2026-11-27T00:46:24.942Z",
+  "fala": true,
+  "resultados": [
+    {
+      "modo": "standalone",
+      "vp": 1440,
+      "falha": "page.evaluate: Target page, context or browser has been closed"
+    },
+    {
+      "modo": "standalone",
+      "vp": 390,
+      "falha": "browser.newContext: Target page, context or browser has been closed"
+    },
+    {
+      "modo": "embed",
+      "vp": 1440,
+      "falha": "browser.newContext: Target page, context or browser has been closed"
+    },
+    {
+      "modo": "embed",
+      "vp": 390,
+      "falha": "browser.newContext: Target page, context or browser has been closed"
+    }
+  ]
+}
