@@ -25,3 +25,15 @@ export function origensPermitidas(): string[] {
 }
 
 export const fotoValida = (f: unknown): f is string => typeof f === 'string' && f.length < 40_000 && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(f)
+
+/**
+ * Conversa de corredor (Mundo v2): grupo formado por proximidade fora dos espaços marcados. O id é cunhado no cliente
+ * (12 hex aleatórios, nunca derivados de uids) e só circula no canal privado do Mundo. O servidor não vê posições: aceita
+ * `corredor-<12 hex>` de quem pode entrar no mundo (mesma checagem das rodas), só nas cenas abertas, com teto de 8.
+ * Risco aceito (opção A da spec): quem forjar ou fisgar um id de conversa ABERTA consegue entrar nela; a trancada continua
+ * valendo aqui (quem não está na sala e não foi admitido leva 403).
+ */
+export const CORREDOR_RE = /^corredor-[0-9a-f]{12}$/
+export const CAPACIDADE_CORREDOR = 8
+export const CENAS_CORREDOR = ['exterior', 'cowork']
+export const ehCorredor = (espaco: string) => CORREDOR_RE.test(espaco)

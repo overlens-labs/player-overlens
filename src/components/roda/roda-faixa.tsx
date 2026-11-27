@@ -23,6 +23,8 @@ export interface FaixaProps {
   trancada: boolean
   ouvindo: boolean
   ocupado: boolean
+  /** conversa de corredor: título acima da linha de estado */
+  titulo?: string
   avisoPermissao: string | null
   onMic: () => void
   onCam: () => void
@@ -52,9 +54,9 @@ export function RodaFaixa(p: FaixaProps) {
   const sozinho = p.pessoas.length <= 1
   let linha = 'Pessoas próximas podem ouvir'
   if (p.conexao === 'indisponivel') linha = 'Áudio indisponível no momento'
-  else if (p.conexao === 'cheia') linha = 'Roda cheia'
+  else if (p.conexao === 'cheia') linha = p.titulo ? 'Conversa cheia' : 'Roda cheia'
   else if (p.trancada) linha = 'Conversa trancada'
-  else if (sozinho) linha = 'Você está sozinho na roda. Pessoas próximas podem ouvir'
+  else if (sozinho) linha = `Você está sozinho ${p.titulo ? 'na conversa' : 'na roda'}. Pessoas próximas podem ouvir`
   const bloqueado = p.conexao === 'indisponivel' || p.conexao === 'cheia'
   return (
     <div className="roda-faixa" role="group" aria-label="Roda de conversa">
@@ -63,6 +65,7 @@ export function RodaFaixa(p: FaixaProps) {
         {resto > 0 && <li className="roda-mais" aria-label={`mais ${resto} pessoas`}>+{resto}</li>}
       </ul>
       <div className="roda-meio">
+        {p.titulo && <strong className="roda-titulo">{p.titulo}</strong>}
         <span className="roda-linha" role="status" aria-live="polite">
           {p.trancada ? <Lock size={13} aria-hidden /> : <Ear size={13} aria-hidden />}
           {p.conexao === 'conectando' ? 'Conectando' : linha}

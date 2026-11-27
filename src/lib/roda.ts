@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import type { Room } from 'livekit-server-sdk'
 import { createClient, createClientWithJwt } from '@/lib/supabase/server'
+import { CAPACIDADE_CORREDOR, CENAS_CORREDOR, ehCorredor } from '@/lib/roda-mensagens'
 
 /** Espaços que o Mundo conhece. A geometria mora no Mundo; aqui só a cena e a capacidade (a sala LiveKit limita por elas). */
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
@@ -13,6 +14,7 @@ export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> 
 export const salaDaRoda = (cena: string, espaco: string) => `roda_${cena}_${espaco}`
 
 export function resolverEspaco(cena: string, espaco: string) {
+  if (ehCorredor(espaco)) return CENAS_CORREDOR.includes(cena) ? { espaco, cena, capacidade: CAPACIDADE_CORREDOR, sala: salaDaRoda(cena, espaco) } : null
   const def = Object.prototype.hasOwnProperty.call(ESPACOS_RODA, espaco) ? ESPACOS_RODA[espaco] : null
   if (!def || def.cena !== cena) return null
   return { espaco, cena, capacidade: def.capacidade, sala: salaDaRoda(cena, espaco) }

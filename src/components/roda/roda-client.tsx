@@ -9,7 +9,7 @@ import {
 import { AudioPresets, ConnectionState, RoomEvent, Track, VideoPresets } from 'livekit-client'
 import type { RoomOptions } from 'livekit-client'
 import { createClient } from '@/lib/supabase/client'
-import { fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
+import { ehCorredor, fotoValida, origensPermitidas, type ConexaoRoda, type PessoaInfo } from '@/lib/roda-mensagens'
 import { RodaFaixa, type PessoaFaixa } from './roda-faixa'
 
 const LiveKitRoom = dynamic(() => import('@livekit/components-react').then(m => m.LiveKitRoom), { ssr: false })
@@ -30,8 +30,8 @@ const OPCOES: RoomOptions = {
 interface Rep { conectada: boolean; ouvindo: boolean; mic: boolean; cam: boolean }
 
 /** Dentro da sala LiveKit: junta quem está conectado com a lista do Mundo e fala com o Mundo (falando, cadeado, estado). */
-function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoAlternarTranca, aoSair, aviso, pendTranca }: {
-  info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
+function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoAlternarTranca, aoSair, aviso, pendTranca }: {
+  titulo?: string; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
   aoRep: (r: Rep) => void; aoFalando: (uids: string[]) => void; aoTranca: (v: boolean) => void
   aoMic: () => void; aoCam: () => void; aoAlternarTranca: () => void; aoSair: () => void
   pendTranca: React.MutableRefObject<boolean>
@@ -76,7 +76,7 @@ function RodaConectada({ info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMi
   return (
     <>
       <RodaFaixa conexao={conectada ? 'conectada' : 'conectando'} pessoas={pessoas} mic={isMicrophoneEnabled} cam={isCameraEnabled} trancada={trancada} ouvindo={canPlayAudio}
-        ocupado={!conectada} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
+        ocupado={!conectada} titulo={titulo} avisoPermissao={aviso} onMic={aoMic} onCam={aoCam} onTranca={aoAlternarTranca} onOuvir={() => { void startAudio() }} onSair={aoSair} />
       <RoomAudioRenderer />
     </>
   )
@@ -102,6 +102,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const bearerRef = useRef<string | null>(null)
   bearerRef.current = bearer
 
+  const titulo = ehCorredor(espaco) ? 'Conversa de corredor' : undefined
   const base = `/api/roda/${encodeURIComponent(cena)}/${encodeURIComponent(espaco)}`
   const cab = useCallback((): HeadersInit => ({ 'X-Player-Client': '1', 'Content-Type': 'application/json', ...(bearerRef.current ? { Authorization: `Bearer ${bearerRef.current}` } : {}) }), [])
 
@@ -205,7 +206,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   if (!embutido) return <p className="p-4 text-sm text-[var(--text-muted)]">Esta faixa funciona dentro do Mundo.</p>
 
   const idleView = (
-    <RodaFaixa conexao={conexao} mic={false} cam={false} trancada={trancada} ouvindo={false} ocupado={conexao === 'conectando'} avisoPermissao={aviso}
+    <RodaFaixa conexao={conexao} mic={false} cam={false} trancada={trancada} ouvindo={false} ocupado={conexao === 'conectando'} titulo={titulo} avisoPermissao={aviso}
       pessoas={info.map(i => ({ uid: i.uid, nome: i.nome, foto: i.foto, eu: i.uid === meuId, falando: false, mic: false, video: null }))}
       onMic={() => { void abrirCom('mic') }} onCam={() => { void abrirCom('cam') }} onTranca={alternarTranca} onOuvir={() => {}} onSair={sair} />
   )
@@ -216,7 +217,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
         <LiveKitRoom serverUrl={cx.wsUrl} token={cx.token} connect audio={prefer.mic} video={prefer.cam} options={OPCOES}
           onDisconnected={() => { if (!encerrando.current) fechar('idle') }}
           onMediaDeviceFailure={() => setAviso('Não foi possível usar o microfone ou a câmera.')}>
-          <RodaConectada info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
+          <RodaConectada titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
             aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
           <Alternadores refs={ligarOuDesligar} />
         </LiveKitRoom>
