@@ -27,11 +27,18 @@ export async function POST(
   // Matriz igual à da area-secreta: status com acesso E tier da comunidade
   // (nega 'evento*' e 'conteudo'; cookies são compartilhados entre subdomínios,
   // então o middleware de lá não protege esta rota).
-  const { data: member } = await supabase
+  const { data: member, error: memberError } = await supabase
     .from('members')
     .select('name, status, access_tier')
     .eq('email', user.email!)
     .maybeSingle()
+
+  // Falha da consulta não é "sem acesso": fecha (não entrega token), mas responde 500
+  // para a tela mostrar "Algo deu errado. Tente novamente." em vez de "Sem acesso".
+  if (memberError) {
+    console.error('[token] consulta de members falhou', memberError.code)
+    return NextResponse.json({ error: 'Erro ao verificar acesso' }, { status: 500 })
+  }
 
   const access = decideRoomAccess(member)
   if (!access.ok) {

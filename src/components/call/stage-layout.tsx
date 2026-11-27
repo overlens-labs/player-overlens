@@ -32,7 +32,12 @@ const txt = {
 const GAP = 8
 const ASPECTO_MIN = 1.55 // recorte máximo ~13% de uma fonte 16:9
 const ASPECTO_MAX = 2.05
-const MAX_NA_GRADE = 12
+// Teto de tiles na grade: o mesmo do GridLayout do LiveKit (5 x 5). Abaixo dele, o que
+// cabe sem tile menor que 160 x 90. Antes era 12 fixo, e com 13 ou mais (há salas de 20
+// e 30 lugares, pico histórico de 18 numa sala) quem estava calado ficava sem tile.
+const MAX_NA_GRADE = 25
+const TILE_MIN_W = 160
+const TILE_MIN_H = 90
 const MAX_VISIVEIS_CELULAR = 3
 const LARGURA_CELULAR = 640
 const CHAVE_AUTO = 'player-self-view'
@@ -98,6 +103,15 @@ function gravarRecolhida(v: boolean) {
   }
 }
 
+/** Quantos tiles cabem na grade sem nenhum ficar menor que 160 x 90 (até 25). */
+export function capacidadeDaGrade(w: number, h: number, total: number) {
+  for (let n = Math.min(total, MAX_NA_GRADE); n > 1; n--) {
+    const g = calcularGrade(w, h, n)
+    if (g.tw >= TILE_MIN_W && g.th >= TILE_MIN_H) return n
+  }
+  return Math.min(total, 1)
+}
+
 /** Ordem estável por ordem de chegada; falante fora da parte visível entra trocando de lugar com o último visível. */
 function useOrdemEstavel(tracks: TrackRef[], visiveis: number) {
   const ordem = useRef<string[]>([])
@@ -137,6 +151,10 @@ function Espera({
     .filter(r => r.id !== room.id)
     .map(r => ({ r, n: counts.find(c => c.roomId === r.id)?.count ?? 0 }))
     .filter(x => x.n > 0)
+  // Dentro do iframe da area-secreta quem troca de sala é o host (seletor + modal de
+  // transição + player:switch). Trocar por aqui deixaria o host com a sala antiga no
+  // cabeçalho, no seletor e no Códice; então em iframe a lista só informa.
+  const podeAtravessar = typeof window === 'undefined' || window.self === window.top
   return (
     <div className="h-full w-full flex items-center justify-center px-6 overflow-y-auto" role="status">
       <div className="max-w-md w-full flex flex-col items-center text-center gap-4 my-auto py-4">
@@ -155,7 +173,7 @@ function Espera({
                     <span className="text-xs text-[var(--text-muted)]">{txt.pessoa(n)}</span>
                     {n >= r.max_members ? (
                       <span className="text-xs text-[var(--text-subtle)]">{txt.cheia}</span>
-                    ) : (
+                    ) : !podeAtravessar ? null : (
                       <button
                         type="button"
                         onClick={() => onAtravessar(r.id)}
@@ -289,9 +307,10 @@ export function StageLayout({
   const sozinho = !!self && others.length === 0
   const flutuante = !!self && !sozinho && (celular || others.length <= 1)
   const lista = flutuante || sozinho ? others : tracks
-  const visiveis = celular ? MAX_VISIVEIS_CELULAR : MAX_NA_GRADE
+  const capacidade = w > 0 ? capacidadeDaGrade(w - 2 * GAP, h - 2 * GAP, lista.length) : MAX_NA_GRADE
+  const visiveis = celular ? MAX_VISIVEIS_CELULAR : capacidade
   const ordenadas = useOrdemEstavel(lista, visiveis)
-  const mostradas = celular ? ordenadas : ordenadas.slice(0, MAX_NA_GRADE)
+  const mostradas = celular ? ordenadas : ordenadas.slice(0, capacidade)
   const ocultas = ordenadas.length - mostradas.length
 
   let corpo: React.ReactNode = null
