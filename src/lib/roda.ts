@@ -9,14 +9,23 @@ import { CAPACIDADE_CORREDOR, CAPACIDADE_SEDE, CENA_SEDE_RE, corredorValeNaCena,
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
   lago: { cena: 'exterior', capacidade: 6 },
   copa: { cena: 'cowork', capacidade: 6 },
+  // Sede Overlens (ids espelham area-secreta-vila: mundo/sede.ts e mundo-v2/interiores-sede.ts). O gate de acesso é o do token.
+  reuniao1: { cena: 'sede-nucleo', capacidade: 4 },
+  reuniao2: { cena: 'sede-nucleo', capacidade: 8 },
+  reuniao3: { cena: 'sede-nucleo', capacidade: 12 },
+  auditorio: { cena: 'sede-auditorio', capacidade: 28 },
 }
 
 export const salaDaRoda = (cena: string, espaco: string) => `roda_${cena}_${espaco}`
 
 export function resolverEspaco(cena: string, espaco: string) {
   if (ehCorredor(espaco)) return corredorValeNaCena(cena) ? { espaco, cena, capacidade: CAPACIDADE_CORREDOR, sala: salaDaRoda(cena, espaco) } : null
-  // Sede: salas de mídia `roda_sede-*`. Espaços nomeados chegam com os interiores; até lá vale o padrão, com teto fixo.
-  if (CENA_SEDE_RE.test(cena)) return ESPACO_SEDE_RE.test(espaco) ? { espaco, cena, capacidade: CAPACIDADE_SEDE, sala: salaDaRoda(cena, espaco) } : null
+  // Sede: salas de mídia `roda_sede-*`. Espaço nomeado em ESPACOS_RODA usa a capacidade dele; os demais seguem o padrão, com teto fixo.
+  if (CENA_SEDE_RE.test(cena)) {
+    if (!ESPACO_SEDE_RE.test(espaco)) return null
+    const nomeado = Object.prototype.hasOwnProperty.call(ESPACOS_RODA, espaco) && ESPACOS_RODA[espaco].cena === cena ? ESPACOS_RODA[espaco] : null
+    return { espaco, cena, capacidade: nomeado?.capacidade ?? CAPACIDADE_SEDE, sala: salaDaRoda(cena, espaco) }
+  }
   const def = Object.prototype.hasOwnProperty.call(ESPACOS_RODA, espaco) ? ESPACOS_RODA[espaco] : null
   if (!def || def.cena !== cena) return null
   return { espaco, cena, capacidade: def.capacidade, sala: salaDaRoda(cena, espaco) }

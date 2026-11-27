@@ -1,6 +1,6 @@
 'use client'
 
-import { Ear, Lock, LockOpen, LogOut, Mic, MicOff, Video, VideoOff, Volume2, Loader2 } from 'lucide-react'
+import { Ear, Lock, LockOpen, LogOut, Mic, MicOff, MonitorUp, MonitorX, Video, VideoOff, Volume2, Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { ConexaoRoda } from '@/lib/roda-mensagens'
 
@@ -31,6 +31,11 @@ export interface FaixaProps {
   onTranca: () => void
   onOuvir: () => void
   onSair: () => void
+  /** compartilhar tela: ausente = o navegador não suporta */
+  tela?: boolean
+  /** outra pessoa já compartilha: só uma tela por vez */
+  telaDeOutro?: boolean
+  onTela?: () => void
 }
 
 const MAX_TILES = 4 // teto de vídeos/fotos na faixa; o resto vira "+N"
@@ -84,6 +89,13 @@ export function RodaFaixa(p: FaixaProps) {
         <button type="button" className="roda-btn" aria-pressed={p.cam} aria-label={p.cam ? 'Desligar câmera' : 'Ligar câmera'} title={p.cam ? 'Desligar câmera' : 'Ligar câmera'} disabled={bloqueado || p.conexao === 'conectando'} onClick={p.onCam}>
           {p.cam ? <Video size={18} aria-hidden /> : <VideoOff size={18} aria-hidden />}
         </button>
+        {p.onTela && (
+          <button type="button" className="roda-btn" aria-pressed={!!p.tela} aria-label={p.tela ? 'Parar de compartilhar a tela' : p.telaDeOutro ? 'Outra pessoa está compartilhando a tela' : 'Compartilhar tela'}
+            title={p.tela ? 'Parar de compartilhar a tela' : p.telaDeOutro ? 'Outra pessoa está compartilhando a tela' : 'Compartilhar tela'}
+            disabled={bloqueado || p.conexao !== 'conectada' || (!p.tela && !!p.telaDeOutro)} onClick={p.onTela}>
+            {p.tela ? <MonitorX size={18} aria-hidden /> : <MonitorUp size={18} aria-hidden />}
+          </button>
+        )}
         <button type="button" className="roda-btn" aria-pressed={p.trancada} aria-label={p.trancada ? 'Destrancar a conversa' : 'Trancar a conversa'} title={p.trancada ? 'Destrancar a conversa' : 'Tornar conversa privada'} disabled={bloqueado || p.ocupado} onClick={p.onTranca}>
           {p.trancada ? <Lock size={18} aria-hidden /> : <LockOpen size={18} aria-hidden />}
         </button>

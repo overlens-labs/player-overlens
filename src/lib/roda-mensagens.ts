@@ -13,6 +13,9 @@
 //   roda:tranca { valor }              estado do cadeado da sala (metadata), a cada mudança
 //   roda:admitido { uid, ok }          resposta a roda:admitir
 //   roda:sair                          a pessoa apertou Sair da roda
+//   roda:tela { ativa, por, expandida } alguém compartilha a tela na roda (aditivo). `por` = uid de quem compartilha (ou null);
+//                                      `expandida` = a faixa virou palco (ocupa a área útil do iframe, que o Mundo pode ampliar);
+//                                      volta a { ativa:false, por:null, expandida:false } quando a tela some ou a roda fecha
 
 export type ConexaoRoda = 'idle' | 'conectando' | 'conectada' | 'indisponivel' | 'trancada' | 'cheia'
 export interface PessoaInfo { uid: string; nome: string; foto: string | null }
@@ -35,7 +38,7 @@ export const fotoValida = (f: unknown): f is string => typeof f === 'string' && 
  */
 export const CORREDOR_RE = /^corredor-[0-9a-f]{12}$/
 export const CAPACIDADE_CORREDOR = 8
-export const CENAS_CORREDOR = ['exterior', 'cowork']
+export const CENAS_CORREDOR = ['exterior', 'cowork', 'sede-recinto', 'sede-recepcao', 'sede-nucleo']
 
 /**
  * Sede Overlens: cenas `sede-*` são privadas. O Player só emite token (e só mexe no cadeado) se o banco disser que a pessoa pode
