@@ -6,6 +6,7 @@
 //   roda:desconectar                   fecha a mídia (5 s depois de sair da roda)
 //   roda:info { pessoas: [{ uid, nome, foto }] }   quem está na roda segundo o Mundo (foto = data:image/png;base64, estilizada)
 //   roda:bilhete { bilhete }           conversa de corredor: bilhete renovado (a area-secreta emite; vale 90 s). Também vai no hash como #bl=
+//   roda:silenciar { uids }            uids bloqueados por quem está na roda: o Player não assina o áudio deles (lista completa; vazia = reassina)
 //   roda:admitir { uid }               um pedido de entrada foi aceito por quem está dentro
 // Player -> Mundo:
 //   roda:pronta                        o iframe carregou e autenticou

@@ -31,8 +31,8 @@ const OPCOES: RoomOptions = {
 interface Rep { conectada: boolean; ouvindo: boolean; mic: boolean; cam: boolean }
 
 /** Dentro da sala LiveKit: junta quem está conectado com a lista do Mundo e fala com o Mundo (falando, cadeado, estado). */
-function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoTela, aoAlternarTranca, aoSair, aoPalco, aviso, pendTranca, telaPermitida }: {
-  titulo?: string; telaPermitida: boolean; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
+function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTranca, aoMic, aoCam, aoTela, aoAlternarTranca, aoSair, aoPalco, aviso, pendTranca, telaPermitida, silenciados }: {
+  silenciados: string[]; titulo?: string; telaPermitida: boolean; info: PessoaInfo[]; meuId: string | null; trancada: boolean; aviso: string | null
   aoRep: (r: Rep) => void; aoFalando: (uids: string[]) => void; aoTranca: (v: boolean) => void
   aoMic: () => void; aoCam: () => void; aoTela: () => void; aoAlternarTranca: () => void; aoSair: () => void
   aoPalco: (t: { ativa: boolean; por: string | null; expandida: boolean }) => void
@@ -70,6 +70,22 @@ function RodaConectada({ titulo, info, meuId, trancada, aoRep, aoFalando, aoTran
     if (conectada) meta()
     return () => { room.off(RoomEvent.ActiveSpeakersChanged, falando); room.off(RoomEvent.RoomMetadataChanged, meta); aoFalando([]) }
   }, [room, conectada, aoFalando, aoTranca])
+
+  // silenciar (bloqueio no Mundo): não assina o áudio de quem está na lista; reaplica ao entrar/publicar; desbloqueio reassina
+  useEffect(() => {
+    const mudo = new Set(silenciados)
+    const aplicar = () => {
+      for (const p of room.remoteParticipants.values()) {
+        const quer = !mudo.has(p.identity)
+        for (const pub of p.trackPublications.values()) {
+          if (pub.kind === Track.Kind.Audio && pub.isSubscribed !== quer) pub.setSubscribed(quer)
+        }
+      }
+    }
+    aplicar()
+    room.on(RoomEvent.ParticipantConnected, aplicar); room.on(RoomEvent.TrackPublished, aplicar); room.on(RoomEvent.TrackSubscribed, aplicar)
+    return () => { room.off(RoomEvent.ParticipantConnected, aplicar); room.off(RoomEvent.TrackPublished, aplicar); room.off(RoomEvent.TrackSubscribed, aplicar) }
+  }, [room, silenciados, conectada])
 
   // quem apertou o cadeado antes de a mídia abrir: executa assim que conecta
   useEffect(() => { if (conectada && pendTranca.current) { pendTranca.current = false; aoAlternarTranca() } }, [conectada, pendTranca, aoAlternarTranca])
@@ -133,6 +149,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const telaTentando = useRef(false) // enquanto a captura de tela está em curso, a falha é da tela, não do mic/câmera
   const bearerRef = useRef<string | null>(null)
   bearerRef.current = bearer
+  const [silenciados, setSilenciados] = useState<string[]>([])
   const bilheteRef = useRef<string | null>(null) // bilhete da conversa de corredor (hash #bl= e mensagem roda:bilhete)
 
   const titulo = ehCorredor(espaco) ? 'Conversa de corredor' : undefined
@@ -211,6 +228,13 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
       if (d.type === 'roda:conectar') setQuer(true)
       else if (d.type === 'roda:desconectar') fechar('idle')
       else if (d.type === 'roda:bilhete') { const b = (d as { bilhete?: unknown }).bilhete; if (typeof b === 'string' && b.length < 600) bilheteRef.current = b }
+      else if (d.type === 'roda:silenciar') {
+        const u = (d as { uids?: unknown }).uids
+        if (Array.isArray(u) && u.length <= 200 && u.every(x => typeof x === 'string' && x.length <= 64)) {
+          const novo = [...new Set(u as string[])].sort()
+          setSilenciados(ant => (ant.length === novo.length && ant.every((x, i) => x === novo[i]) ? ant : novo))
+        }
+      }
       else if (d.type === 'roda:info' && Array.isArray(d.pessoas)) {
         setInfo((d.pessoas as unknown[]).slice(0, 24).flatMap(x => {
           const p = x as { uid?: unknown; nome?: unknown; foto?: unknown }
@@ -254,7 +278,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
         <LiveKitRoom serverUrl={cx.wsUrl} token={cx.token} connect audio={prefer.mic} video={prefer.cam} options={OPCOES}
           onDisconnected={() => { if (!encerrando.current) fechar('idle') }}
           onMediaDeviceFailure={() => { if (!telaTentando.current) setAviso('Não foi possível usar o microfone ou a câmera.') }}>
-          <RodaConectada telaPermitida={escopoDaCena(cena) !== 'nenhum'} titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
+          <RodaConectada silenciados={silenciados} telaPermitida={escopoDaCena(cena) !== 'nenhum'} titulo={titulo} info={info} meuId={meuId} trancada={trancada} aviso={aviso} aoRep={setRep} aoFalando={aoFalando} aoTranca={aoTranca}
             aoMic={() => { ligarOuDesligar.current.mic() }} aoCam={() => { ligarOuDesligar.current.cam() }} aoTela={() => { ligarOuDesligar.current.tela() }} aoPalco={aoPalco} aoAlternarTranca={alternarTranca} aoSair={sair} pendTranca={pendTranca} />
           <Alternadores refs={ligarOuDesligar} telaTentando={telaTentando} aoErroTela={() => setAviso('Não foi possível compartilhar a tela.')} />
         </LiveKitRoom>
