@@ -5,6 +5,8 @@ import type { Room } from 'livekit-server-sdk'
 import { createClient, createClientWithJwt } from '@/lib/supabase/server'
 import { CAPACIDADE_CORREDOR, CAPACIDADE_SEDE, CENA_SEDE_RE, corredorValeNaCena, ehCorredor, escopoDaCena, ESPACO_SEDE_RE } from '@/lib/roda-mensagens'
 
+export const CENA_JOGOS = 'jogos-planta'
+
 /** Espaços que o Mundo conhece. A geometria mora no Mundo; aqui só a cena e a capacidade (a sala LiveKit limita por elas). */
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
   lago: { cena: 'exterior', capacidade: 6 },
@@ -14,6 +16,13 @@ export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> 
   reuniao2: { cena: 'sede-nucleo', capacidade: 8 },
   reuniao3: { cena: 'sede-nucleo', capacidade: 12 },
   auditorio: { cena: 'sede-auditorio', capacidade: 28 },
+  // Sala de Jogos (area-secreta: mundo-v2/interiores-jogos.ts, REGIOES_RODA_JOGOS). Cena aberta a quem entra na Sala, mas o token
+  // exige mentorados.jogos_roda_pode_entrar (equipe, ou flag rodas_mentorados = on): ver abrirPedidoRoda.
+  jogos_sinuca: { cena: CENA_JOGOS, capacidade: 4 },
+  jogos_cartas: { cena: CENA_JOGOS, capacidade: 6 },
+  jogos_pista: { cena: CENA_JOGOS, capacidade: 6 },
+  jogos_puzzle: { cena: CENA_JOGOS, capacidade: 4 },
+  jogos_sofas: { cena: CENA_JOGOS, capacidade: 8 },
 }
 
 export const salaDaRoda = (cena: string, espaco: string) => `roda_${cena}_${espaco}`
@@ -68,6 +77,14 @@ export async function sedeAutoriza(supabase: { schema: (s: string) => { rpc: (fn
   } catch { return false }
 }
 
+/** Rodas da Sala de Jogos: o banco diz se a pessoa pode (jogos_pode_entrar e, para mentorado, a flag rodas_mentorados). Erro ou resposta que não seja true nega. */
+export async function jogosRodaAutoriza(supabase: { schema: (s: string) => { rpc: (fn: string) => PromiseLike<{ data: unknown; error: unknown }> } }): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.schema('mentorados').rpc('jogos_roda_pode_entrar')
+    return !error && data === true
+  } catch { return false }
+}
+
 export interface PedidoRoda { uid: string; nome: string; espaco: string; cena: string; capacidade: number; sala: string }
 
 /** Cabeçalho do Player, sessão (cookie ou Bearer, como no iframe), membro com acesso ativo (nunca convidado de evento) e espaço conhecido. */
@@ -84,5 +101,6 @@ export async function abrirPedidoRoda(req: NextRequest, cena: string, espaco: st
   // Convidado da Sede pode ser de tier evento: nas cenas da Sede quem decide é o convite, não o tier.
   if (!member || !ACTIVE_STATUSES.includes(member.status as string) || (escopo === 'nenhum' && eventoApenas(member.access_tier as string | null))) return negar(403, 'Acesso negado')
   if (escopo !== 'nenhum' && !(await sedeAutoriza(supabase, escopo))) return negar(403, 'Acesso negado', 'sede')
+  if (cena === CENA_JOGOS && !(await jogosRodaAutoriza(supabase))) return negar(403, 'Acesso negado', 'jogos')
   return { uid: user.id, nome: ((member.name as string | null) ?? user.email.split('@')[0]).slice(0, 80), ...def }
 }
