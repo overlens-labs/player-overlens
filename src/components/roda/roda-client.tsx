@@ -133,10 +133,11 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   const telaTentando = useRef(false) // enquanto a captura de tela está em curso, a falha é da tela, não do mic/câmera
   const bearerRef = useRef<string | null>(null)
   bearerRef.current = bearer
+  const bilheteRef = useRef<string | null>(null) // bilhete da conversa de corredor (hash #bl= e mensagem roda:bilhete)
 
   const titulo = ehCorredor(espaco) ? 'Conversa de corredor' : undefined
   const base = `/api/roda/${encodeURIComponent(cena)}/${encodeURIComponent(espaco)}`
-  const cab = useCallback((): HeadersInit => ({ 'X-Player-Client': '1', 'Content-Type': 'application/json', ...(bearerRef.current ? { Authorization: `Bearer ${bearerRef.current}` } : {}) }), [])
+  const cab = useCallback((): HeadersInit => ({ 'X-Player-Client': '1', 'Content-Type': 'application/json', ...(bearerRef.current ? { Authorization: `Bearer ${bearerRef.current}` } : {}), ...(bilheteRef.current ? { 'X-Roda-Bilhete': bilheteRef.current } : {}) }), [])
 
   const enviar = useCallback((msg: Record<string, unknown>) => {
     if (!embutido) return
@@ -147,6 +148,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
   // autenticação: hash #at=&rt= (iframe) ou o que já está em memória
   useEffect(() => {
     const h = new URLSearchParams(window.location.hash.slice(1)), at = h.get('at'), rt = h.get('rt')
+    if (h.get('bl')) bilheteRef.current = h.get('bl')
     const stored = at ?? _bearer ?? (() => { try { return sessionStorage.getItem('player-bearer') } catch { return null } })()
     if (!stored) { setAuthPronta(true); return }
     _bearer = stored; setBearer(stored)
@@ -208,6 +210,7 @@ export function RodaClient({ cena, espaco }: { cena: string; espaco: string }) {
       origemPai.current = e.origin
       if (d.type === 'roda:conectar') setQuer(true)
       else if (d.type === 'roda:desconectar') fechar('idle')
+      else if (d.type === 'roda:bilhete') { const b = (d as { bilhete?: unknown }).bilhete; if (typeof b === 'string' && b.length < 600) bilheteRef.current = b }
       else if (d.type === 'roda:info' && Array.isArray(d.pessoas)) {
         setInfo((d.pessoas as unknown[]).slice(0, 24).flatMap(x => {
           const p = x as { uid?: unknown; nome?: unknown; foto?: unknown }

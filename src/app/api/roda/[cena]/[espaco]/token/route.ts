@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getRoomServiceClient } from '@/lib/livekit/server'
 import { mintRodaToken } from '@/lib/livekit/tokens'
 import { abrirPedidoRoda, dentroDoLimite, lerMetaRoda, negar, SALA_VAZIA_S } from '@/lib/roda'
-import { escopoDaCena } from '@/lib/roda-mensagens'
+import { ehCorredor, escopoDaCena } from '@/lib/roda-mensagens'
+import { bilheteValido, segredoCorredor } from '@/lib/corredor-bilhete'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -16,6 +17,10 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cen
   const p = await abrirPedidoRoda(req, cena, espaco)
   if (p instanceof NextResponse) return p
   if (!dentroDoLimite(p.uid, 10)) return negar(429, 'Muitas tentativas', 'limit')
+  // Conversa de corredor: com MUNDO_CORREDOR_SEGREDO no ambiente, só entra quem traz o bilhete que a area-secreta emitiu depois de o banco
+  // confirmar a proximidade (para este uid e esta sala). Sem a variável, comportamento anterior (ordem de deploy).
+  const segredo = segredoCorredor()
+  if (segredo && ehCorredor(espaco) && !bilheteValido(segredo, req.headers.get('X-Roda-Bilhete'), p.uid, cena, espaco)) return negar(403, 'Conversa fora do alcance', 'ticket')
   try {
     const salas = getRoomServiceClient()
     const [sala] = await salas.listRooms([p.sala])

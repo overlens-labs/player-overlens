@@ -5,6 +5,7 @@
 //   roda:conectar                      abre a mídia (o Mundo manda quando há 2 ou mais pessoas na roda)
 //   roda:desconectar                   fecha a mídia (5 s depois de sair da roda)
 //   roda:info { pessoas: [{ uid, nome, foto }] }   quem está na roda segundo o Mundo (foto = data:image/png;base64, estilizada)
+//   roda:bilhete { bilhete }           conversa de corredor: bilhete renovado (a area-secreta emite; vale 90 s). Também vai no hash como #bl=
 //   roda:admitir { uid }               um pedido de entrada foi aceito por quem está dentro
 // Player -> Mundo:
 //   roda:pronta                        o iframe carregou e autenticou
@@ -33,8 +34,8 @@ export const fotoValida = (f: unknown): f is string => typeof f === 'string' && 
  * Conversa de corredor (Mundo v2): grupo formado por proximidade fora dos espaços marcados. O id é cunhado no cliente
  * (12 hex aleatórios, nunca derivados de uids) e só circula no canal privado do Mundo. O servidor não vê posições: aceita
  * `corredor-<12 hex>` de quem pode entrar no mundo (mesma checagem das rodas), só nas cenas abertas, com teto de 8.
- * Risco aceito (opção A da spec): quem forjar ou fisgar um id de conversa ABERTA consegue entrar nela; a trancada continua
- * valendo aqui (quem não está na sala e não foi admitido leva 403).
+ * Com MUNDO_CORREDOR_SEGREDO no ambiente, o token também exige o bilhete (X-Roda-Bilhete) que a area-secreta emite depois de o banco
+ * confirmar a proximidade (src/lib/corredor-bilhete.ts). Sem a variável, vale o comportamento antigo. A trancada continua valendo aqui.
  */
 export const CORREDOR_RE = /^corredor-[0-9a-f]{12}$/
 export const CAPACIDADE_CORREDOR = 8
