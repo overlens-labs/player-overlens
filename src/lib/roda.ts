@@ -17,7 +17,7 @@ export const mesaDaCenaVeu = (cena: string): string | null => {
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
   lago: { cena: 'exterior', capacidade: 6 },
   copa: { cena: 'cowork', capacidade: 6 },
-  // Salas do Cowork (ids do Mundo, modo barra). Mesmo gate da copa: membro ativo que não seja convidado de evento. Tela liberada (ESPACOS_COWORK_TELA).
+  // Salas do Cowork (ids do Mundo, modo barra). Gate de voz de Jogos (ESPACOS_GATE_VOZ) além de membro ativo não-evento. Tela liberada (ESPACOS_COWORK_TELA).
   cowork_build: { cena: 'cowork', capacidade: 6 },
   atlas: { cena: 'cowork', capacidade: 6 },
   quatro_dimensoes: { cena: 'cowork', capacidade: 6 },
@@ -39,6 +39,10 @@ export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> 
   // O token exige mentorados.veu_roda_pode_entrar (regra de jogo_sentar + flag rodas_mentorados): ver abrirPedidoRoda.
   ...Object.fromEntries(DIMS_VEU.map(d => [`veu_${d}`, { cena: `veu-${d}`, capacidade: 6 }])),
 }
+
+/** Rodas abertas do Mundo (lago, copa e as 5 salas do Cowork) usam o mesmo gate de voz da Sala de Jogos: equipe sempre, turma só com rodas_mentorados = on. */
+export const ESPACOS_GATE_VOZ = ['lago', 'copa', 'cowork_build', 'atlas', 'quatro_dimensoes', 'futuro_agora', 'biblioteca_ruan']
+export const temGateDeVoz = (cena: string, espaco: string) => ESPACOS_GATE_VOZ.includes(espaco) && ESPACOS_RODA[espaco]?.cena === cena
 
 export const salaDaRoda = (cena: string, espaco: string) => `roda_${cena}_${espaco}`
 
@@ -124,7 +128,7 @@ export async function abrirPedidoRoda(req: NextRequest, cena: string, espaco: st
   // Convidado da Sede pode ser de tier evento: nas cenas da Sede quem decide é o convite, não o tier.
   if (!member || !ACTIVE_STATUSES.includes(member.status as string) || (escopo === 'nenhum' && eventoApenas(member.access_tier as string | null))) return negar(403, 'Acesso negado')
   if (escopo !== 'nenhum' && !(await sedeAutoriza(supabase, escopo))) return negar(403, 'Acesso negado', 'sede')
-  if (cena === CENA_JOGOS && !(await jogosRodaAutoriza(supabase))) return negar(403, 'Acesso negado', 'jogos')
+  if ((cena === CENA_JOGOS || temGateDeVoz(cena, espaco)) && !(await jogosRodaAutoriza(supabase))) return negar(403, 'Acesso negado', 'jogos')
   const mesaVeu = mesaDaCenaVeu(cena)
   if (mesaVeu && !(await veuRodaAutoriza(supabase, mesaVeu))) return negar(403, 'Acesso negado', 'veu')
   return { uid: user.id, nome: ((member.name as string | null) ?? user.email.split('@')[0]).slice(0, 80), ...def }
