@@ -17,6 +17,12 @@ export const mesaDaCenaVeu = (cena: string): string | null => {
 export const ESPACOS_RODA: Record<string, { cena: string; capacidade: number }> = {
   lago: { cena: 'exterior', capacidade: 6 },
   copa: { cena: 'cowork', capacidade: 6 },
+  // Salas do Cowork (ids do Mundo, modo barra). Mesmo gate da copa: membro ativo que não seja convidado de evento. Tela liberada (ESPACOS_COWORK_TELA).
+  cowork_build: { cena: 'cowork', capacidade: 6 },
+  atlas: { cena: 'cowork', capacidade: 6 },
+  quatro_dimensoes: { cena: 'cowork', capacidade: 6 },
+  futuro_agora: { cena: 'cowork', capacidade: 6 },
+  biblioteca_ruan: { cena: 'cowork', capacidade: 6 },
   // Sede Overlens (ids espelham area-secreta-vila: mundo/sede.ts e mundo-v2/interiores-sede.ts). O gate de acesso é o do token.
   reuniao1: { cena: 'sede-nucleo', capacidade: 4 },
   reuniao2: { cena: 'sede-nucleo', capacidade: 8 },

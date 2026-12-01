@@ -8,6 +8,9 @@
 //   roda:bilhete { bilhete }           conversa de corredor: bilhete renovado (a area-secreta emite; vale 90 s). Também vai no hash como #bl=
 //   roda:silenciar { uids }            uids bloqueados por quem está na roda: o Player não assina o áudio deles (lista completa; vazia = reassina)
 //   roda:admitir { uid }               um pedido de entrada foi aceito por quem está dentro
+// Modo barra (Gather): URL com `modo=barra` na query OU no hash (o hash já leva #at=&rt=). A roda vira uma barra de 56 px com mic, câmera,
+//   tela e sair, que existe mesmo antes da conexão (a mídia sobe preguiçosa) e nasce com mic e câmera fechados. Nenhuma mensagem nova:
+//   `roda:tela {expandida}` já pede ao Mundo para crescer o iframe até o palco, e `roda:sair` sai da roda.
 // Player -> Mundo:
 //   roda:pronta                        o iframe carregou e autenticou
 //   roda:estado { conexao, ouvindo, mic, cam, erro? }   conexao: idle | conectando | conectada | indisponivel | trancada | cheia
@@ -54,6 +57,13 @@ export const ESPACO_SEDE_RE = /^[a-z0-9_]{1,40}$/
 export const CAPACIDADE_SEDE = 8
 export type EscopoSede = 'nenhum' | 'sede' | 'equipe'
 export const escopoDaCena = (cena: string): EscopoSede => (CENAS_SEDE_SO_EQUIPE.includes(cena) ? 'equipe' : cena.startsWith('sede-') ? 'sede' : 'nenhum')
+/**
+ * Compartilhar tela por lugar. Sede (qualquer cena `sede-*`, já atrás do gate da Sede) e as salas do Cowork abaixo. Fica de fora tudo que é
+ * aberto e sem moderação: lago, copa, corredores, Sala de Jogos e Véu. Quem decide o grant do token e o botão do cliente é esta função.
+ */
+export const ESPACOS_COWORK_TELA = ['cowork_build', 'atlas', 'quatro_dimensoes', 'futuro_agora', 'biblioteca_ruan'] as const
+export const telaPermitidaNoEspaco = (cena: string, espaco: string): boolean =>
+  escopoDaCena(cena) !== 'nenhum' || (cena === 'cowork' && (ESPACOS_COWORK_TELA as readonly string[]).includes(espaco))
 export const ehCorredor = (espaco: string) => CORREDOR_RE.test(espaco)
 /** Conversa de corredor vale nas cenas abertas e nas cenas da Sede (a autorização da Sede é conferida no token). */
 export const corredorValeNaCena = (cena: string) => CENAS_CORREDOR.includes(cena) || CENA_SEDE_RE.test(cena)

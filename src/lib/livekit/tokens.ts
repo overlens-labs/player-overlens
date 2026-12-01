@@ -84,7 +84,7 @@ export async function mintAdminObserverToken(params: {
 }
 
 /**
- * Token de roda de conversa do Mundo. TTL curto, uma sala só, assina os outros e publica só o próprio microfone e câmera; tela (com o áudio dela) só nas salas da Sede (`tela`).
+ * Token de roda de conversa do Mundo. TTL curto, uma sala só, assina os outros e publica só o próprio microfone e câmera; tela (com o áudio dela) só na Sede e nas salas do Cowork (`tela`, ver telaPermitidaNoEspaco).
  * Sem dados (chat), sem metadata própria, nunca oculto e nunca gravador: quem ouve aparece na lista.
  */
 export async function mintRodaToken(params: { identity: string; name: string; roomName: string; tela?: boolean }): Promise<string> {
@@ -100,7 +100,7 @@ export async function mintRodaToken(params: { identity: string; name: string; ro
     recorder: false,
     canSubscribe: true,
     canPublish: true,
-    // Tela só onde quem está na sala passou pelo gate da Sede (tela: true). Lago, Copa e corredores do Mundo seguem só voz e câmera.
+    // Tela só na Sede (gate da Sede) e nas salas do Cowork (tela: true). Lago, Copa, corredores, Jogos e Véu seguem só voz e câmera.
     canPublishSources: params.tela
       ? [TrackSource.MICROPHONE, TrackSource.CAMERA, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO]
       : [TrackSource.MICROPHONE, TrackSource.CAMERA],

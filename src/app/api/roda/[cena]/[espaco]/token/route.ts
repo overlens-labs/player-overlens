@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getRoomServiceClient } from '@/lib/livekit/server'
 import { mintRodaToken } from '@/lib/livekit/tokens'
 import { abrirPedidoRoda, dentroDoLimite, lerMetaRoda, negar, SALA_VAZIA_S } from '@/lib/roda'
-import { ehCorredor, escopoDaCena } from '@/lib/roda-mensagens'
+import { ehCorredor, telaPermitidaNoEspaco } from '@/lib/roda-mensagens'
+import { aoVivoAgora, rodaFechadaNoEncontro } from '@/lib/roda-ao-vivo'
 import { bilheteValido, segredoCorredor } from '@/lib/corredor-bilhete'
 
 export const runtime = 'nodejs'
@@ -19,6 +20,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cen
   if (!dentroDoLimite(p.uid, 10)) return negar(429, 'Muitas tentativas', 'limit')
   // Conversa de corredor: com MUNDO_CORREDOR_SEGREDO no ambiente, só entra quem traz o bilhete que a area-secreta emitiu depois de o banco
   // confirmar a proximidade (para este uid e esta sala). Sem a variável, comportamento anterior (ordem de deploy).
+  // Auditório da Sede fecha enquanto há encontro da turma ao vivo (segunda trava: o Mundo já esconde a roda). Falha de leitura deixa passar.
+  if (rodaFechadaNoEncontro(p.cena, p.espaco) && (await aoVivoAgora())) return negar(403, 'Encontro ao vivo', 'encontro-ao-vivo')
   const segredo = segredoCorredor()
   if (segredo && ehCorredor(espaco) && !bilheteValido(segredo, req.headers.get('X-Roda-Bilhete'), p.uid, cena, espaco)) return negar(403, 'Conversa fora do alcance', 'ticket')
   try {
@@ -35,7 +38,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cen
       if (meta.trancada && !((meta.admitidos[p.uid] ?? 0) > Date.now())) return negar(403, 'Conversa trancada', 'locked')
     }
     if (!sala) await salas.createRoom({ name: p.sala, emptyTimeout: SALA_VAZIA_S, departureTimeout: SALA_VAZIA_S, maxParticipants: p.capacidade, metadata: JSON.stringify(meta) })
-    const token = await mintRodaToken({ identity: p.uid, name: p.nome, roomName: p.sala, tela: escopoDaCena(p.cena) !== 'nenhum' })
+    const token = await mintRodaToken({ identity: p.uid, name: p.nome, roomName: p.sala, tela: telaPermitidaNoEspaco(p.cena, p.espaco) })
     return NextResponse.json({ token, wsUrl: process.env.LIVEKIT_URL!, roomName: p.sala, expiresIn: 300 }, { headers: { 'Cache-Control': 'no-store' } })
   } catch (e) {
     console.error('[roda/token]', e instanceof Error ? e.message : e)
